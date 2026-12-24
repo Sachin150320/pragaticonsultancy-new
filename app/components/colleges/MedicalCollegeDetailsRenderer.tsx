@@ -1,33 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ElementType, type SyntheticEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, Building2, CheckCircle2, GraduationCap, IndianRupee, MapPin, Phone, Mail, Star, Users } from "lucide-react";
 
 
 
-
-
-
-function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
+type CollegeTabId = "admission" | "courses" | "eligibility" | "placements" | "contact" | "reviews";
+type CollegeDetailTab = { id: CollegeTabId; label: string; icon: ElementType };
+type CollegeCourse = { title: string; type: string; description: string; duration: string };
+type CollegeFeeRow = { code?: string; course: string; fees: string[] };
+type CollegeReview = { name: string; course: string; review: string };
+type CollegeCard = { title: string; text: string };
+type CollegeInfo = {
+  abbr: string; about: string[]; affiliation: string; area: string;
+  campusCardText: string; careerCards: CollegeCard[]; careerIntro: string;
+  careerSupport: string[]; city: string; counsellingStep: string;
+  coursesIntro: string; ctaText: string; examCards: CollegeCard[];
+  feeHeaders: string[]; feeNote: string; fieldLabel: string;
+  guidanceWord: string; kindLabel: string; locationLine: string;
+  name: string; programmeCardText: string; quickFacts: [string, string][];
+  reviews: CollegeReview[]; services: string[]; titleLine1: string; titleLine2: string;
 };
-//   type FeeRow = {
-//     code: string;
-//     course: string;
-//     fees: string[];
-// };
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+type CollegeDetailData = {
+  collegeImage?: string; collegeLogo?: string; college: CollegeInfo;
+  courses: CollegeCourse[]; feeRows: CollegeFeeRow[]; eligibility: string[];
+  requiredDocuments: string[]; tabs: CollegeDetailTab[];
+};
+
+
+
+
+
+
+function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -45,7 +52,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -148,7 +155,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -225,7 +232,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -259,7 +266,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -311,7 +318,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -380,7 +387,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -401,7 +408,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -461,7 +468,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -532,7 +539,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -547,7 +554,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -561,7 +568,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -629,7 +636,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -699,7 +706,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -829,7 +836,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -902,7 +909,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -1059,7 +1066,7 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -1196,25 +1203,8 @@ function AJInstituteOfDentalSciencesMangalorePage({ data }: { data: any }) {
     );
 }
 
-function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -1232,7 +1222,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -1335,7 +1325,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -1412,7 +1402,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -1446,7 +1436,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -1498,7 +1488,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -1567,7 +1557,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -1588,7 +1578,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -1648,7 +1638,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -1719,7 +1709,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -1734,7 +1724,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -1748,7 +1738,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -1816,7 +1806,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -1886,7 +1876,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -2016,7 +2006,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -2089,7 +2079,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -2246,7 +2236,7 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -2383,25 +2373,8 @@ function AJInstituteOfMedicalSciencesMangalorePage({ data }: { data: any }) {
     );
 }
 
-function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -2419,7 +2392,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -2522,7 +2495,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -2599,7 +2572,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -2633,7 +2606,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -2685,7 +2658,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -2754,7 +2727,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -2775,7 +2748,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -2835,7 +2808,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -2906,7 +2879,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -2921,7 +2894,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -2935,7 +2908,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -3003,7 +2976,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -3073,7 +3046,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -3203,7 +3176,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -3276,7 +3249,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -3433,7 +3406,7 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -3570,25 +3543,8 @@ function AcademyOfMedicalEducationDentalCollegeRaichurPage({ data }: { data: any
     );
 }
 
-function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -3606,7 +3562,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -3709,7 +3665,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -3786,7 +3742,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -3820,7 +3776,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -3872,7 +3828,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -3941,7 +3897,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -3962,7 +3918,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -4022,7 +3978,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -4093,7 +4049,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -4108,7 +4064,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -4122,7 +4078,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -4190,7 +4146,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -4260,7 +4216,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -4390,7 +4346,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -4463,7 +4419,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -4620,7 +4576,7 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -4757,25 +4713,8 @@ function AdichunchanagiriInstituteOfMedicalSciencesBellurMandyaDistPage({ data }
     );
 }
 
-function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -4793,7 +4732,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -4896,7 +4835,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -4973,7 +4912,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -5007,7 +4946,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -5059,7 +4998,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -5128,7 +5067,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -5149,7 +5088,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -5209,7 +5148,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -5280,7 +5219,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -5295,7 +5234,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -5309,7 +5248,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -5377,7 +5316,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -5447,7 +5386,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -5577,7 +5516,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -5650,7 +5589,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -5807,7 +5746,7 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -5944,25 +5883,8 @@ function AkashInstituteOfMedicalSciencesAndResearchCentreBangalorePage({ data }:
     );
 }
 
-function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function AlAmeenDentalCollegeBijapurPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -5980,7 +5902,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -6083,7 +6005,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -6160,7 +6082,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -6194,7 +6116,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -6246,7 +6168,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -6315,7 +6237,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -6336,7 +6258,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -6396,7 +6318,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -6467,7 +6389,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -6482,7 +6404,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -6496,7 +6418,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -6564,7 +6486,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -6634,7 +6556,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -6764,7 +6686,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -6837,7 +6759,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -6994,7 +6916,7 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -7131,25 +7053,8 @@ function AlAmeenDentalCollegeBijapurPage({ data }: { data: any }) {
     );
 }
 
-function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function AlAmeenMedicalCollegeBijapurPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -7167,7 +7072,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -7270,7 +7175,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -7347,7 +7252,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -7381,7 +7286,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -7433,7 +7338,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -7502,7 +7407,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -7523,7 +7428,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -7583,7 +7488,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -7654,7 +7559,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -7669,7 +7574,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -7683,7 +7588,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -7751,7 +7656,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -7821,7 +7726,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -7951,7 +7856,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -8024,7 +7929,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -8181,7 +8086,7 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -8318,25 +8223,8 @@ function AlAmeenMedicalCollegeBijapurPage({ data }: { data: any }) {
     );
 }
 
-function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -8354,7 +8242,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -8457,7 +8345,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -8534,7 +8422,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -8568,7 +8456,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -8620,7 +8508,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -8689,7 +8577,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -8710,7 +8598,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -8770,7 +8658,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -8841,7 +8729,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -8856,7 +8744,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -8870,7 +8758,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -8938,7 +8826,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -9008,7 +8896,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -9138,7 +9026,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -9211,7 +9099,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -9368,7 +9256,7 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -9505,25 +9393,8 @@ function AlBadarDentalCollegeAndHospitalGulbargaPage({ data }: { data: any }) {
     );
 }
 
-function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -9541,7 +9412,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -9644,7 +9515,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -9721,7 +9592,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -9755,7 +9626,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -9807,7 +9678,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -9876,7 +9747,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -9897,7 +9768,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -9957,7 +9828,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -10028,7 +9899,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -10043,7 +9914,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -10057,7 +9928,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -10125,7 +9996,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -10195,7 +10066,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -10325,7 +10196,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -10398,7 +10269,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -10555,7 +10426,7 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -10692,25 +10563,8 @@ function BGSGlobalInstituteOfMedicalSciencesBangalorePage({ data }: { data: any 
     );
 }
 
-function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -10728,7 +10582,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -10831,7 +10685,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -10908,7 +10762,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -10942,7 +10796,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -10994,7 +10848,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -11063,7 +10917,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -11084,7 +10938,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -11144,7 +10998,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -11215,7 +11069,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -11230,7 +11084,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -11244,7 +11098,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -11312,7 +11166,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -11382,7 +11236,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -11512,7 +11366,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -11585,7 +11439,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -11742,7 +11596,7 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -11879,25 +11733,8 @@ function BMPatilMedicalCollegeVijayapuraPage({ data }: { data: any }) {
     );
 }
 
-function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -11915,7 +11752,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -12018,7 +11855,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -12095,7 +11932,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -12129,7 +11966,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -12181,7 +12018,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -12250,7 +12087,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -12271,7 +12108,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -12331,7 +12168,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -12402,7 +12239,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -12417,7 +12254,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -12431,7 +12268,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -12499,7 +12336,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -12569,7 +12406,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -12699,7 +12536,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -12772,7 +12609,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -12929,7 +12766,7 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -13066,25 +12903,8 @@ function BangaloreInstituteOfDentalSciencesAndHospitalHosurMainRoadBangalorePage
     );
 }
 
-function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -13102,7 +12922,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -13253,7 +13073,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
                             <div
                                 key={label}
                                 className={`p-5 ${
@@ -13281,7 +13101,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
 
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -13329,7 +13149,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                                 </h2>
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
                                 </div>
@@ -13378,7 +13198,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                                 </h2>
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -13399,7 +13219,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
                                         <div
                                             key={number}
                                             className="rounded-2xl border border-slate-200 bg-white p-6"
@@ -13444,7 +13264,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                             </div>
 
                             <div className="grid gap-5 md:grid-cols-2">
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
                                     <div
                                         key={course.title}
                                         className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#2E3281]/20 hover:shadow-xl"
@@ -13497,7 +13317,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -13509,7 +13329,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                                         </thead>
 
                                         <tbody>
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
                                                     className={`border-b border-slate-100 ${
@@ -13522,7 +13342,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${
@@ -13576,7 +13396,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                             </div>
 
                             <div className="grid gap-4">
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
                                     <div
                                         key={index}
                                         className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
@@ -13635,7 +13455,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                                 </p>
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
                                         <div
                                             key={document}
                                             className="flex items-center gap-3 rounded-xl bg-[#f8f9fc] p-3.5"
@@ -13743,7 +13563,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                                 </h3>
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
                                         <div
                                             key={item}
                                             className="flex items-center gap-3 rounded-xl bg-[#f8f9fc] p-4"
@@ -13803,7 +13623,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                                     </p>
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
                                             <div
                                                 key={service}
                                                 className="flex items-center gap-3 rounded-xl bg-[#f8f9fc] p-4"
@@ -13933,7 +13753,7 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
                             </div>
 
                             <div className="grid gap-5 md:grid-cols-3">
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
                                     <div
                                         key={`${review.name}-${review.course}`}
                                         className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm"
@@ -14043,25 +13863,8 @@ function BangaloreMedicalCollegeAndResearchInstituteBangalorePage({ data }: { da
     );
 }
 
-function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -14079,7 +13882,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -14182,7 +13985,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -14259,7 +14062,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -14293,7 +14096,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -14345,7 +14148,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -14414,7 +14217,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -14435,7 +14238,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -14495,7 +14298,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -14566,7 +14369,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -14581,7 +14384,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -14595,7 +14398,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -14663,7 +14466,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -14733,7 +14536,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -14863,7 +14666,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -14936,7 +14739,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -15093,7 +14896,7 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -15230,25 +15033,8 @@ function BapujiDentalCollegeAndHospitalDavangerePage({ data }: { data: any }) {
     );
 }
 
-function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -15266,7 +15052,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -15369,7 +15155,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -15446,7 +15232,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -15480,7 +15266,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -15532,7 +15318,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -15601,7 +15387,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -15622,7 +15408,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -15682,7 +15468,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -15753,7 +15539,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -15768,7 +15554,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -15782,7 +15568,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -15850,7 +15636,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -15920,7 +15706,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -16050,7 +15836,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -16123,7 +15909,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -16280,7 +16066,7 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -16417,25 +16203,8 @@ function BelgaumInstituteOfMedicalSciencesBelgaumPage({ data }: { data: any }) {
     );
 }
 
-function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -16453,7 +16222,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -16556,7 +16325,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -16633,7 +16402,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -16667,7 +16436,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -16719,7 +16488,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -16788,7 +16557,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -16809,7 +16578,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -16869,7 +16638,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -16940,7 +16709,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -16955,7 +16724,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -16969,7 +16738,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -17037,7 +16806,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -17107,7 +16876,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -17237,7 +17006,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -17310,7 +17079,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -17467,7 +17236,7 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -17604,25 +17373,8 @@ function BidarInstituteOfMedicalSciencesBidarPage({ data }: { data: any }) {
     );
 }
 
-function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -17640,7 +17392,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -17743,7 +17495,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -17820,7 +17572,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -17854,7 +17606,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -17906,7 +17658,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -17975,7 +17727,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -17996,7 +17748,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -18056,7 +17808,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -18127,7 +17879,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -18142,7 +17894,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -18156,7 +17908,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -18224,7 +17976,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -18294,7 +18046,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -18424,7 +18176,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -18497,7 +18249,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -18654,7 +18406,7 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -18791,25 +18543,8 @@ function ChamarajanagarInstituteOfMedicalScienceChamarajanagarPage({ data }: { d
     );
 }
 
-function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -18827,7 +18562,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -18930,7 +18665,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -19007,7 +18742,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -19041,7 +18776,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -19093,7 +18828,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -19162,7 +18897,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -19183,7 +18918,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -19243,7 +18978,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -19314,7 +19049,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -19329,7 +19064,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -19343,7 +19078,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -19411,7 +19146,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -19481,7 +19216,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -19611,7 +19346,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -19684,7 +19419,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -19841,7 +19576,7 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -19978,25 +19713,8 @@ function ChikkaballapuraInstituteOfMedicalSciencesPage({ data }: { data: any }) 
     );
 }
 
-function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -20014,7 +19732,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -20117,7 +19835,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -20194,7 +19912,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -20228,7 +19946,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -20280,7 +19998,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -20349,7 +20067,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -20370,7 +20088,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -20430,7 +20148,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -20501,7 +20219,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -20516,7 +20234,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -20530,7 +20248,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -20598,7 +20316,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -20668,7 +20386,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -20798,7 +20516,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -20871,7 +20589,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -21028,7 +20746,7 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -21165,25 +20883,8 @@ function ChikkamagaluruInstituteOfMedicalSciencesChikkamagaluruPage({ data }: { 
     );
 }
 
-function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function CollegeOfDentalSciencesDavangerePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -21201,7 +20902,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -21304,7 +21005,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -21381,7 +21082,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -21415,7 +21116,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -21467,7 +21168,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -21536,7 +21237,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -21557,7 +21258,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -21617,7 +21318,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -21688,7 +21389,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -21703,7 +21404,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -21717,7 +21418,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -21785,7 +21486,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -21855,7 +21556,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -21985,7 +21686,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -22058,7 +21759,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -22215,7 +21916,7 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -22352,25 +22053,8 @@ function CollegeOfDentalSciencesDavangerePage({ data }: { data: any }) {
     );
 }
 
-function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -22388,7 +22072,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -22491,7 +22175,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -22568,7 +22252,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -22602,7 +22286,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -22654,7 +22338,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -22723,7 +22407,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -22744,7 +22428,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -22804,7 +22488,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -22875,7 +22559,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -22890,7 +22574,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -22904,7 +22588,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -22972,7 +22656,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -23042,7 +22726,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -23172,7 +22856,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -23245,7 +22929,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -23402,7 +23086,7 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -23539,25 +23223,8 @@ function CoorgInstituteOfDentalSciencesVirajpetPage({ data }: { data: any }) {
     );
 }
 
-function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -23575,7 +23242,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -23678,7 +23345,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -23755,7 +23422,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -23789,7 +23456,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -23841,7 +23508,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -23910,7 +23577,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -23931,7 +23598,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -23991,7 +23658,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -24062,7 +23729,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -24077,7 +23744,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -24091,7 +23758,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -24159,7 +23826,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -24229,7 +23896,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -24359,7 +24026,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -24432,7 +24099,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -24589,7 +24256,7 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -24726,25 +24393,8 @@ function DAPanduMemorialRvDentalCollegeJPNagarBangalorePage({ data }: { data: an
     );
 }
 
-function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -24762,7 +24412,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -24865,7 +24515,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -24942,7 +24592,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -24976,7 +24626,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -25028,7 +24678,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -25097,7 +24747,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -25118,7 +24768,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -25178,7 +24828,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -25249,7 +24899,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -25264,7 +24914,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -25278,7 +24928,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -25346,7 +24996,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -25416,7 +25066,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -25546,7 +25196,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -25619,7 +25269,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -25776,7 +25426,7 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -25913,25 +25563,8 @@ function DayanandaSagarCollegeOfDentalSciencesKumaraswamyLayoutBangalorePage({ d
     );
 }
 
-function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -25949,7 +25582,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -26052,7 +25685,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -26129,7 +25762,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -26163,7 +25796,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -26215,7 +25848,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -26284,7 +25917,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -26305,7 +25938,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -26365,7 +25998,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -26436,7 +26069,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -26451,7 +26084,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -26465,7 +26098,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -26533,7 +26166,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -26603,7 +26236,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -26733,7 +26366,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -26806,7 +26439,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -26963,7 +26596,7 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -27100,25 +26733,8 @@ function DharwadInstituteOfMentalHealthAndNeurosciencesDharwadPage({ data }: { d
     );
 }
 
-function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -27136,7 +26752,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -27239,7 +26855,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -27316,7 +26932,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -27350,7 +26966,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -27402,7 +27018,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -27471,7 +27087,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -27492,7 +27108,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -27552,7 +27168,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -27623,7 +27239,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -27638,7 +27254,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -27652,7 +27268,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -27720,7 +27336,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -27790,7 +27406,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -27920,7 +27536,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -27993,7 +27609,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -28150,7 +27766,7 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -28287,25 +27903,8 @@ function DrBRAmbedkarMedicalCollegeBangalorePage({ data }: { data: any }) {
     );
 }
 
-function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohalliPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohalliPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -28323,7 +27922,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -28426,7 +28025,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -28503,7 +28102,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -28537,7 +28136,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -28589,7 +28188,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -28658,7 +28257,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -28679,7 +28278,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -28739,7 +28338,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -28810,7 +28409,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -28825,7 +28424,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -28839,7 +28438,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -28907,7 +28506,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -28977,7 +28576,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -29107,7 +28706,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -29180,7 +28779,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -29337,7 +28936,7 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -29474,25 +29073,8 @@ function DrChandrammaDayanandaSagarInstituteOfMedicalEducationAndResearchHarohal
     );
 }
 
-function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -29510,7 +29092,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -29613,7 +29195,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -29690,7 +29272,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -29724,7 +29306,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -29776,7 +29358,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -29845,7 +29427,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -29866,7 +29448,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -29926,7 +29508,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -29997,7 +29579,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -30012,7 +29594,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -30026,7 +29608,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -30094,7 +29676,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -30164,7 +29746,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -30294,7 +29876,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -30367,7 +29949,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -30524,7 +30106,7 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -30661,25 +30243,8 @@ function DrMRAmbedkarDentalCollegeAndHospitalCookeTownBangalorePage({ data }: { 
     );
 }
 
-function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -30697,7 +30262,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -30800,7 +30365,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -30877,7 +30442,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -30911,7 +30476,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -30963,7 +30528,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -31032,7 +30597,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -31053,7 +30618,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -31113,7 +30678,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -31184,7 +30749,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -31199,7 +30764,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -31213,7 +30778,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -31281,7 +30846,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -31351,7 +30916,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -31481,7 +31046,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -31554,7 +31119,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -31711,7 +31276,7 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -31848,25 +31413,8 @@ function EastPointCollegeOfMedicalSciencesBangalorePage({ data }: { data: any })
     );
 }
 
-function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -31884,7 +31432,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -31987,7 +31535,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -32064,7 +31612,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -32098,7 +31646,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -32150,7 +31698,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -32219,7 +31767,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -32240,7 +31788,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -32300,7 +31848,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -32371,7 +31919,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -32386,7 +31934,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -32400,7 +31948,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -32468,7 +32016,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -32538,7 +32086,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -32668,7 +32216,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -32741,7 +32289,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -32898,7 +32446,7 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -33035,25 +32583,8 @@ function EmployeesStateInsuranceCorporationDentalCollegeGulbargaPage({ data }: {
     );
 }
 
-function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -33071,7 +32602,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -33174,7 +32705,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -33251,7 +32782,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -33285,7 +32816,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -33337,7 +32868,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -33406,7 +32937,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -33427,7 +32958,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -33487,7 +33018,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -33558,7 +33089,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -33573,7 +33104,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -33587,7 +33118,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -33655,7 +33186,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -33725,7 +33256,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -33855,7 +33386,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -33928,7 +33459,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -34085,7 +33616,7 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -34222,25 +33753,8 @@ function EmployeesStateInsuranceCorporationMedicalCollegeGulbargaPage({ data }: 
     );
 }
 
-function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function EsiMedicalCollegeBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -34258,7 +33772,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -34361,7 +33875,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -34438,7 +33952,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -34472,7 +33986,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -34524,7 +34038,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -34593,7 +34107,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -34614,7 +34128,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -34674,7 +34188,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -34745,7 +34259,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -34760,7 +34274,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -34774,7 +34288,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -34842,7 +34356,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -34912,7 +34426,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -35042,7 +34556,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -35115,7 +34629,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -35272,7 +34786,7 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -35409,25 +34923,8 @@ function EsiMedicalCollegeBangalorePage({ data }: { data: any }) {
     );
 }
 
-function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -35445,7 +34942,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -35548,7 +35045,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -35625,7 +35122,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -35659,7 +35156,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -35711,7 +35208,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -35780,7 +35277,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -35801,7 +35298,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -35861,7 +35358,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -35932,7 +35429,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -35947,7 +35444,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -35961,7 +35458,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -36029,7 +35526,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -36099,7 +35596,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -36229,7 +35726,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -36302,7 +35799,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -36459,7 +35956,7 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -36596,25 +36093,8 @@ function FatherMullerInstituteOfMedEducationAndResearchMangalorePage({ data }: {
     );
 }
 
-function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -36632,7 +36112,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -36735,7 +36215,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -36812,7 +36292,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -36846,7 +36326,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -36898,7 +36378,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -36967,7 +36447,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -36988,7 +36468,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -37048,7 +36528,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -37119,7 +36599,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -37134,7 +36614,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -37148,7 +36628,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -37216,7 +36696,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -37286,7 +36766,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -37416,7 +36896,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -37489,7 +36969,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -37646,7 +37126,7 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -37783,25 +37263,8 @@ function GadagInstituteOfMedicalScienceGadagPage({ data }: { data: any }) {
     );
 }
 
-function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function GovernmentDentalCollegeFortBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -37819,7 +37282,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -37922,7 +37385,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -37999,7 +37462,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -38033,7 +37496,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -38085,7 +37548,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -38154,7 +37617,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -38175,7 +37638,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -38235,7 +37698,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -38306,7 +37769,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -38321,7 +37784,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -38335,7 +37798,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -38403,7 +37866,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -38473,7 +37936,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -38603,7 +38066,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -38676,7 +38139,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -38833,7 +38296,7 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -38970,25 +38433,8 @@ function GovernmentDentalCollegeFortBangalorePage({ data }: { data: any }) {
     );
 }
 
-function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -39006,7 +38452,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -39109,7 +38555,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -39186,7 +38632,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -39220,7 +38666,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -39272,7 +38718,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -39341,7 +38787,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -39362,7 +38808,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -39422,7 +38868,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -39493,7 +38939,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -39508,7 +38954,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -39522,7 +38968,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -39590,7 +39036,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -39660,7 +39106,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -39790,7 +39236,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -39863,7 +39309,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -40020,7 +39466,7 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -40157,25 +39603,8 @@ function GulbargaInstituteOfMedicalScienceGulbargaPage({ data }: { data: any }) 
     );
 }
 
-function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -40193,7 +39622,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -40296,7 +39725,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -40373,7 +39802,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -40407,7 +39836,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -40459,7 +39888,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -40528,7 +39957,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -40549,7 +39978,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -40609,7 +40038,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -40680,7 +40109,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -40695,7 +40124,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -40709,7 +40138,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -40777,7 +40206,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -40847,7 +40276,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -40977,7 +40406,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -41050,7 +40479,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -41207,7 +40636,7 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -41344,25 +40773,8 @@ function HassanInstituteOfMedicalSciencesHassanPage({ data }: { data: any }) {
     );
 }
 
-function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -41380,7 +40792,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -41483,7 +40895,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -41560,7 +40972,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -41594,7 +41006,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -41646,7 +41058,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -41715,7 +41127,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -41736,7 +41148,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -41796,7 +41208,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -41867,7 +41279,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -41882,7 +41294,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -41896,7 +41308,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -41964,7 +41376,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -42034,7 +41446,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -42164,7 +41576,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -42237,7 +41649,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -42394,7 +41806,7 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -42531,25 +41943,8 @@ function HaveriInstituteOfMedicalSciencesHaveriPage({ data }: { data: any }) {
     );
 }
 
-function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -42567,7 +41962,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -42670,7 +42065,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -42747,7 +42142,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -42781,7 +42176,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -42833,7 +42228,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -42902,7 +42297,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -42923,7 +42318,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -42983,7 +42378,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -43054,7 +42449,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -43069,7 +42464,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -43083,7 +42478,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -43151,7 +42546,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -43221,7 +42616,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -43351,7 +42746,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -43424,7 +42819,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -43581,7 +42976,7 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -43718,25 +43113,8 @@ function HkeSNijalingappaDentalCollegeGulbargaPage({ data }: { data: any }) {
     );
 }
 
-function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -43754,7 +43132,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -43857,7 +43235,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -43934,7 +43312,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -43968,7 +43346,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -44020,7 +43398,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -44089,7 +43467,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -44110,7 +43488,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -44170,7 +43548,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -44241,7 +43619,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -44256,7 +43634,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -44270,7 +43648,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -44338,7 +43716,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -44408,7 +43786,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -44538,7 +43916,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -44611,7 +43989,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -44768,7 +44146,7 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -44905,25 +44283,8 @@ function IndiraGandhiInstituteOfChildHealthBangalorePage({ data }: { data: any }
     );
 }
 
-function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -44941,7 +44302,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -45044,7 +44405,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -45121,7 +44482,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -45155,7 +44516,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -45207,7 +44568,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -45276,7 +44637,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -45297,7 +44658,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -45357,7 +44718,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -45428,7 +44789,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -45443,7 +44804,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -45457,7 +44818,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -45525,7 +44886,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -45595,7 +44956,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -45725,7 +45086,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -45798,7 +45159,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -45955,7 +45316,7 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -46092,25 +45453,8 @@ function JagadguruSriShivarathreeswaraMedicalCollegeMysorePage({ data }: { data:
     );
 }
 
-function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -46128,7 +45472,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -46231,7 +45575,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -46308,7 +45652,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -46342,7 +45686,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -46394,7 +45738,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -46463,7 +45807,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -46484,7 +45828,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -46544,7 +45888,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -46615,7 +45959,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -46630,7 +45974,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -46644,7 +45988,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -46712,7 +46056,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -46782,7 +46126,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -46912,7 +46256,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -46985,7 +46329,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -47142,7 +46486,7 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -47279,25 +46623,8 @@ function JagadguruSutturShivarathreeshwaraDentalCollegeMysorePage({ data }: { da
     );
 }
 
-function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -47315,7 +46642,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -47418,7 +46745,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -47495,7 +46822,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -47529,7 +46856,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -47581,7 +46908,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -47650,7 +46977,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -47671,7 +46998,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -47731,7 +47058,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -47802,7 +47129,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -47817,7 +47144,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -47831,7 +47158,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -47899,7 +47226,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -47969,7 +47296,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -48099,7 +47426,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -48172,7 +47499,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -48329,7 +47656,7 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -48466,25 +47793,8 @@ function JayaJagadguruMurugharajendraMedicalCollegeDavangerePage({ data }: { dat
     );
 }
 
-function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -48502,7 +47812,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -48605,7 +47915,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -48682,7 +47992,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -48716,7 +48026,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -48768,7 +48078,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -48837,7 +48147,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -48858,7 +48168,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -48918,7 +48228,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -48989,7 +48299,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -49004,7 +48314,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -49018,7 +48328,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -49086,7 +48396,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -49156,7 +48466,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -49286,7 +48596,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -49359,7 +48669,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -49516,7 +48826,7 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -49653,25 +48963,8 @@ function KGFCollegeOfDentalSciencesKGFPage({ data }: { data: any }) {
     );
 }
 
-function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -49689,7 +48982,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -49792,7 +49085,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -49869,7 +49162,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -49903,7 +49196,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -49955,7 +49248,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -50024,7 +49317,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -50045,7 +49338,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -50105,7 +49398,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -50176,7 +49469,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -50191,7 +49484,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -50205,7 +49498,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -50273,7 +49566,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -50343,7 +49636,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -50473,7 +49766,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -50546,7 +49839,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -50703,7 +49996,7 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -50840,25 +50133,8 @@ function KLESInstituteOfDentalSciencesYeshwanthpurBangalorePage({ data }: { data
     );
 }
 
-function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KSHegdeMedicalAcademyMangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -50876,7 +50152,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -50979,7 +50255,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -51056,7 +50332,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -51090,7 +50366,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -51142,7 +50418,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -51211,7 +50487,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -51232,7 +50508,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -51292,7 +50568,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -51363,7 +50639,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -51378,7 +50654,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -51392,7 +50668,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -51460,7 +50736,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -51530,7 +50806,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -51660,7 +50936,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -51733,7 +51009,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -51890,7 +51166,7 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -52027,25 +51303,8 @@ function KSHegdeMedicalAcademyMangalorePage({ data }: { data: any }) {
     );
 }
 
-function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -52063,7 +51322,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -52166,7 +51425,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -52243,7 +51502,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -52277,7 +51536,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -52329,7 +51588,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -52398,7 +51657,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -52419,7 +51678,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -52479,7 +51738,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -52550,7 +51809,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -52565,7 +51824,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -52579,7 +51838,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -52647,7 +51906,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -52717,7 +51976,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -52847,7 +52106,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -52920,7 +52179,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -53077,7 +52336,7 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -53214,25 +52473,8 @@ function KVenkataramanaGowdaDentalCollegeSulliaPage({ data }: { data: any }) {
     );
 }
 
-function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -53250,7 +52492,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -53353,7 +52595,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -53430,7 +52672,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -53464,7 +52706,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -53516,7 +52758,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -53585,7 +52827,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -53606,7 +52848,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -53666,7 +52908,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -53737,7 +52979,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -53752,7 +52994,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -53766,7 +53008,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -53834,7 +53076,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -53904,7 +53146,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -54034,7 +53276,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -54107,7 +53349,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -54264,7 +53506,7 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -54401,25 +53643,8 @@ function KVenkataramanaGowdaMedicalCollegeAndHospitalSulliaPage({ data }: { data
     );
 }
 
-function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -54437,7 +53662,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -54540,7 +53765,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -54617,7 +53842,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -54651,7 +53876,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -54703,7 +53928,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -54772,7 +53997,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -54793,7 +54018,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -54853,7 +54078,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -54924,7 +54149,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -54939,7 +54164,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -54953,7 +54178,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -55021,7 +54246,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -55091,7 +54316,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -55221,7 +54446,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -55294,7 +54519,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -55451,7 +54676,7 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -55588,25 +54813,8 @@ function KanachurInstituteOfMedicalScienceMangalorePage({ data }: { data: any })
     );
 }
 
-function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -55624,7 +54832,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -55727,7 +54935,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -55804,7 +55012,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -55838,7 +55046,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -55890,7 +55098,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -55959,7 +55167,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -55980,7 +55188,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -56040,7 +55248,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -56111,7 +55319,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -56126,7 +55334,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -56140,7 +55348,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -56208,7 +55416,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -56278,7 +55486,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -56408,7 +55616,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -56481,7 +55689,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -56638,7 +55846,7 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -56775,25 +55983,8 @@ function KarnatakaInstituteOfMedicalSciencesHubliPage({ data }: { data: any }) {
     );
 }
 
-function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -56811,7 +56002,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -56914,7 +56105,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -56991,7 +56182,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -57025,7 +56216,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -57077,7 +56268,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -57146,7 +56337,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -57167,7 +56358,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -57227,7 +56418,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -57298,7 +56489,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -57313,7 +56504,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -57327,7 +56518,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -57395,7 +56586,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -57465,7 +56656,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -57595,7 +56786,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -57668,7 +56859,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -57825,7 +57016,7 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -57962,25 +57153,8 @@ function KarwarInstituteOfMedicalSciencesKarwarPage({ data }: { data: any }) {
     );
 }
 
-function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KasturbaMedicalCollegeMangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -57998,7 +57172,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -58101,7 +57275,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -58178,7 +57352,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -58212,7 +57386,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -58264,7 +57438,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -58333,7 +57507,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -58354,7 +57528,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -58414,7 +57588,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -58485,7 +57659,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -58500,7 +57674,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -58514,7 +57688,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -58582,7 +57756,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -58652,7 +57826,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -58782,7 +57956,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -58855,7 +58029,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -59012,7 +58186,7 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -59149,25 +58323,8 @@ function KasturbaMedicalCollegeMangalorePage({ data }: { data: any }) {
     );
 }
 
-function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KasturbaMedicalCollegeManipalPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -59185,7 +58342,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -59288,7 +58445,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -59365,7 +58522,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -59399,7 +58556,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -59451,7 +58608,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -59520,7 +58677,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -59541,7 +58698,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -59601,7 +58758,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -59672,7 +58829,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -59687,7 +58844,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -59701,7 +58858,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -59769,7 +58926,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -59839,7 +58996,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -59969,7 +59126,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -60042,7 +59199,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -60199,7 +59356,7 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -60336,25 +59493,8 @@ function KasturbaMedicalCollegeManipalPage({ data }: { data: any }) {
     );
 }
 
-function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -60372,7 +59512,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -60475,7 +59615,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -60552,7 +59692,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -60586,7 +59726,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -60638,7 +59778,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -60707,7 +59847,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -60728,7 +59868,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -60788,7 +59928,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -60859,7 +59999,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -60874,7 +60014,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -60888,7 +60028,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -60956,7 +60096,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -61026,7 +60166,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -61156,7 +60296,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -61229,7 +60369,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -61386,7 +60526,7 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -61523,25 +60663,8 @@ function KempegowdaInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
     );
 }
 
-function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -61559,7 +60682,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -61662,7 +60785,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -61739,7 +60862,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -61773,7 +60896,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -61825,7 +60948,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -61894,7 +61017,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -61915,7 +61038,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -61975,7 +61098,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -62046,7 +61169,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -62061,7 +61184,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -62075,7 +61198,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -62143,7 +61266,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -62213,7 +61336,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -62343,7 +61466,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -62416,7 +61539,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -62573,7 +61696,7 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -62710,25 +61833,8 @@ function KhajaBandeNavazInstituteOfMedicalSciencesGulbargaPage({ data }: { data:
     );
 }
 
-function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KidwaiCancerInstituteBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -62746,7 +61852,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -62849,7 +61955,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -62926,7 +62032,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -62960,7 +62066,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -63012,7 +62118,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -63081,7 +62187,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -63102,7 +62208,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -63162,7 +62268,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -63233,7 +62339,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -63248,7 +62354,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -63262,7 +62368,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -63330,7 +62436,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -63400,7 +62506,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -63530,7 +62636,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -63603,7 +62709,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -63760,7 +62866,7 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -63897,25 +63003,8 @@ function KidwaiCancerInstituteBangalorePage({ data }: { data: any }) {
     );
 }
 
-function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -63933,7 +63022,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -64036,7 +63125,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -64113,7 +63202,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -64147,7 +63236,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -64199,7 +63288,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -64268,7 +63357,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -64289,7 +63378,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -64349,7 +63438,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -64420,7 +63509,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -64435,7 +63524,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -64449,7 +63538,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -64517,7 +63606,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -64587,7 +63676,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -64717,7 +63806,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -64790,7 +63879,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -64947,7 +64036,7 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -65084,25 +64173,8 @@ function KodaguInstituteOfMedicalSciencesKodaguPage({ data }: { data: any }) {
     );
 }
 
-function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -65120,7 +64192,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -65223,7 +64295,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -65300,7 +64372,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -65334,7 +64406,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -65386,7 +64458,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -65455,7 +64527,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -65476,7 +64548,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -65536,7 +64608,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -65607,7 +64679,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -65622,7 +64694,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -65636,7 +64708,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -65704,7 +64776,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -65774,7 +64846,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -65904,7 +64976,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -65977,7 +65049,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -66134,7 +65206,7 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -66271,25 +65343,8 @@ function KoppalInstituteOfMedicalScienceKoppalPage({ data }: { data: any }) {
     );
 }
 
-function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -66307,7 +65362,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -66410,7 +65465,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -66487,7 +65542,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -66521,7 +65576,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -66573,7 +65628,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -66642,7 +65697,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -66663,7 +65718,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -66723,7 +65778,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -66794,7 +65849,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -66809,7 +65864,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -66823,7 +65878,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -66891,7 +65946,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -66961,7 +66016,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -67091,7 +66146,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -67164,7 +66219,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -67321,7 +66376,7 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -67458,25 +66513,8 @@ function KrishnadevarayaCollegeOfDentalSciencesHMHalliYelahankaBangalorePage({ d
     );
 }
 
-function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -67494,7 +66532,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -67597,7 +66635,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -67674,7 +66712,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -67708,7 +66746,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -67760,7 +66798,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -67829,7 +66867,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -67850,7 +66888,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -67910,7 +66948,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -67981,7 +67019,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -67996,7 +67034,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -68010,7 +67048,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -68078,7 +67116,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -68148,7 +67186,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -68278,7 +67316,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -68351,7 +67389,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -68508,7 +67546,7 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -68645,25 +67683,8 @@ function MSRamaiahMedicalCollegeBangalorePage({ data }: { data: any }) {
     );
 }
 
-function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -68681,7 +67702,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -68784,7 +67805,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -68861,7 +67882,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -68895,7 +67916,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -68947,7 +67968,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -69016,7 +68037,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -69037,7 +68058,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -69097,7 +68118,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -69168,7 +68189,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -69183,7 +68204,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -69197,7 +68218,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -69265,7 +68286,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -69335,7 +68356,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -69465,7 +68486,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -69538,7 +68559,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -69695,7 +68716,7 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -69832,25 +68853,8 @@ function MSRamaiahUniversityOfAppliedSciencesMsrNagarBangalorePage({ data }: { d
     );
 }
 
-function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -69868,7 +68872,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -69971,7 +68975,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -70048,7 +69052,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -70082,7 +69086,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -70134,7 +69138,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -70203,7 +69207,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -70224,7 +69228,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -70284,7 +69288,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -70355,7 +69359,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -70370,7 +69374,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -70384,7 +69388,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -70452,7 +69456,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -70522,7 +69526,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -70652,7 +69656,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -70725,7 +69729,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -70882,7 +69886,7 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -71019,25 +70023,8 @@ function MVJMedicalCollegeAndResearchHospitalChannasandraBangalorePage({ data }:
     );
 }
 
-function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -71055,7 +70042,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -71158,7 +70145,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -71235,7 +70222,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -71269,7 +70256,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -71321,7 +70308,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -71390,7 +70377,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -71411,7 +70398,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -71471,7 +70458,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -71542,7 +70529,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -71557,7 +70544,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -71571,7 +70558,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -71639,7 +70626,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -71709,7 +70696,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -71839,7 +70826,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -71912,7 +70899,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -72069,7 +71056,7 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -72206,25 +71193,8 @@ function MahadevappaRampureMedicalCollegeGulbargaPage({ data }: { data: any }) {
     );
 }
 
-function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -72242,7 +71212,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -72345,7 +71315,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -72422,7 +71392,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -72456,7 +71426,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -72508,7 +71478,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -72577,7 +71547,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -72598,7 +71568,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -72658,7 +71628,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -72729,7 +71699,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -72744,7 +71714,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -72758,7 +71728,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -72826,7 +71796,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -72896,7 +71866,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -73026,7 +71996,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -73099,7 +72069,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -73256,7 +72226,7 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -73393,25 +72363,8 @@ function MandyaInstituteOfMedicalSciencesMandyaPage({ data }: { data: any }) {
     );
 }
 
-function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -73429,7 +72382,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -73532,7 +72485,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -73609,7 +72562,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -73643,7 +72596,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -73695,7 +72648,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -73764,7 +72717,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -73785,7 +72738,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -73845,7 +72798,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -73916,7 +72869,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -73931,7 +72884,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -73945,7 +72898,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -74013,7 +72966,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -74083,7 +73036,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -74213,7 +73166,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -74286,7 +73239,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -74443,7 +73396,7 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -74580,25 +73533,8 @@ function ManipalCollegeOfDentalScienceManipalPage({ data }: { data: any }) {
     );
 }
 
-function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -74616,7 +73552,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -74719,7 +73655,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -74796,7 +73732,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -74830,7 +73766,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -74882,7 +73818,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -74951,7 +73887,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -74972,7 +73908,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -75032,7 +73968,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -75103,7 +74039,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -75118,7 +74054,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -75132,7 +74068,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -75200,7 +74136,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -75270,7 +74206,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -75400,7 +74336,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -75473,7 +74409,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -75630,7 +74566,7 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -75767,25 +74703,8 @@ function ManipalCollegeOfDentalSciencesMangalorePage({ data }: { data: any }) {
     );
 }
 
-function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -75803,7 +74722,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -75906,7 +74825,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -75983,7 +74902,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -76017,7 +74936,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -76069,7 +74988,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -76138,7 +75057,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -76159,7 +75078,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -76219,7 +75138,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -76290,7 +75209,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -76305,7 +75224,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -76319,7 +75238,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -76387,7 +75306,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -76457,7 +75376,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -76587,7 +75506,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -76660,7 +75579,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -76817,7 +75736,7 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -76954,25 +75873,8 @@ function MarathaMandalDentalCollegeBelgaumPage({ data }: { data: any }) {
     );
 }
 
-function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -76990,7 +75892,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -77093,7 +75995,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -77170,7 +76072,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -77204,7 +76106,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -77256,7 +76158,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -77325,7 +76227,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -77346,7 +76248,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -77406,7 +76308,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -77477,7 +76379,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -77492,7 +76394,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -77506,7 +76408,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -77574,7 +76476,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -77644,7 +76546,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -77774,7 +76676,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -77847,7 +76749,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -78004,7 +76906,7 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -78141,25 +77043,8 @@ function MysoreMedicalCollegeAndResearchInstituteMysorePage({ data }: { data: an
     );
 }
 
-function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function NavodayaDentalCollegeRaichurPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -78177,7 +77062,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -78280,7 +77165,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -78357,7 +77242,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -78391,7 +77276,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -78443,7 +77328,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -78512,7 +77397,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -78533,7 +77418,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -78593,7 +77478,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -78664,7 +77549,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -78679,7 +77564,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -78693,7 +77578,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -78761,7 +77646,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -78831,7 +77716,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -78961,7 +77846,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -79034,7 +77919,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -79191,7 +78076,7 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -79328,25 +78213,8 @@ function NavodayaDentalCollegeRaichurPage({ data }: { data: any }) {
     );
 }
 
-function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function NavodayaMedicalCollegeRaichurPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -79364,7 +78232,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -79467,7 +78335,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -79544,7 +78412,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -79578,7 +78446,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -79630,7 +78498,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -79699,7 +78567,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -79720,7 +78588,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -79780,7 +78648,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -79851,7 +78719,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -79866,7 +78734,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -79880,7 +78748,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -79948,7 +78816,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -80018,7 +78886,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -80148,7 +79016,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -80221,7 +79089,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -80378,7 +79246,7 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -80515,25 +79383,8 @@ function NavodayaMedicalCollegeRaichurPage({ data }: { data: any }) {
     );
 }
 
-function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -80551,7 +79402,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -80654,7 +79505,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -80731,7 +79582,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -80765,7 +79616,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -80817,7 +79668,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -80886,7 +79737,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -80907,7 +79758,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -80967,7 +79818,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -81038,7 +79889,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -81053,7 +79904,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -81067,7 +79918,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -81135,7 +79986,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -81205,7 +80056,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -81335,7 +80186,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -81408,7 +80259,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -81565,7 +80416,7 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -81702,25 +80553,8 @@ function OxfordDentalCollegeBommanahalliHosurRoadBangalorePage({ data }: { data:
     );
 }
 
-function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -81738,7 +80572,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -81841,7 +80675,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -81918,7 +80752,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -81952,7 +80786,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -82004,7 +80838,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -82073,7 +80907,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -82094,7 +80928,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -82154,7 +80988,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -82225,7 +81059,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -82240,7 +81074,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -82254,7 +81088,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -82322,7 +81156,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -82392,7 +81226,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -82522,7 +81356,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -82595,7 +81429,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -82752,7 +81586,7 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -82889,25 +81723,8 @@ function PmNadagowdaMemorialDentalCollegeAndHospitalBagalkotPage({ data }: { dat
     );
 }
 
-function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -82925,7 +81742,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -83028,7 +81845,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -83105,7 +81922,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -83139,7 +81956,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -83191,7 +82008,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -83260,7 +82077,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -83281,7 +82098,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -83341,7 +82158,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -83412,7 +82229,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -83427,7 +82244,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -83441,7 +82258,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -83509,7 +82326,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -83579,7 +82396,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -83709,7 +82526,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -83782,7 +82599,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -83939,7 +82756,7 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -84076,25 +82893,8 @@ function RaichurInstituteOfMedicalSciencesRaichurPage({ data }: { data: any }) {
     );
 }
 
-function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -84112,7 +82912,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -84215,7 +83015,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -84292,7 +83092,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -84326,7 +83126,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -84378,7 +83178,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -84447,7 +83247,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -84468,7 +83268,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -84528,7 +83328,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -84599,7 +83399,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -84614,7 +83414,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -84628,7 +83428,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -84696,7 +83496,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -84766,7 +83566,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -84896,7 +83696,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -84969,7 +83769,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -85126,7 +83926,7 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -85263,25 +84063,8 @@ function RajaRajeshwariDentalCollegeAndHospitalKumbalagoduBangalorePage({ data }
     );
 }
 
-function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -85299,7 +84082,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -85402,7 +84185,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -85479,7 +84262,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -85513,7 +84296,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -85565,7 +84348,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -85634,7 +84417,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -85655,7 +84438,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -85715,7 +84498,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -85786,7 +84569,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -85801,7 +84584,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -85815,7 +84598,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -85883,7 +84666,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -85953,7 +84736,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -86083,7 +84866,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -86156,7 +84939,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -86313,7 +85096,7 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -86450,25 +85233,8 @@ function SBPatilInstituteOfDentalScienceBidarPage({ data }: { data: any }) {
     );
 }
 
-function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -86486,7 +85252,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -86589,7 +85355,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -86666,7 +85432,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -86700,7 +85466,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -86752,7 +85518,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -86821,7 +85587,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -86842,7 +85608,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -86902,7 +85668,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -86973,7 +85739,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -86988,7 +85754,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -87002,7 +85768,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -87070,7 +85836,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -87140,7 +85906,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -87270,7 +86036,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -87343,7 +86109,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -87500,7 +86266,7 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -87637,25 +86403,8 @@ function SNijalingappaMedicalCollegeAndResearchCentreBagalkotPage({ data }: { da
     );
 }
 
-function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -87673,7 +86422,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -87776,7 +86525,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -87853,7 +86602,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -87887,7 +86636,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -87939,7 +86688,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -88008,7 +86757,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -88029,7 +86778,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -88089,7 +86838,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -88160,7 +86909,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -88175,7 +86924,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -88189,7 +86938,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -88257,7 +87006,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -88327,7 +87076,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -88457,7 +87206,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -88530,7 +87279,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -88687,7 +87436,7 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -88824,25 +87573,8 @@ function SanjayGandhiInstituteOfTraumaAndOrthopaedicsBangalorePage({ data }: { d
     );
 }
 
-function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -88860,7 +87592,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -88963,7 +87695,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -89040,7 +87772,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -89074,7 +87806,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -89126,7 +87858,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -89195,7 +87927,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -89216,7 +87948,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -89276,7 +88008,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -89347,7 +88079,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -89362,7 +88094,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -89376,7 +88108,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -89444,7 +88176,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -89514,7 +88246,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -89644,7 +88376,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -89717,7 +88449,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -89874,7 +88606,7 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -90011,25 +88743,8 @@ function SapthagiriInstituteOfMedicalSciencesBangalorePage({ data }: { data: any
     );
 }
 
-function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -90047,7 +88762,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -90150,7 +88865,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -90227,7 +88942,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -90261,7 +88976,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -90313,7 +89028,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -90382,7 +89097,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -90403,7 +89118,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -90463,7 +89178,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -90534,7 +89249,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -90549,7 +89264,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -90563,7 +89278,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -90631,7 +89346,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -90701,7 +89416,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -90831,7 +89546,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -90904,7 +89619,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -91061,7 +89776,7 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -91198,25 +89913,8 @@ function SdsTuberculosisResearchCentreAndRajivGandhiInstituteOfChestDiseasesBang
     );
 }
 
-function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SharavathiDentalCollegeShimogaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -91234,7 +89932,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -91337,7 +90035,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -91414,7 +90112,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -91448,7 +90146,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -91500,7 +90198,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -91569,7 +90267,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -91590,7 +90288,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -91650,7 +90348,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -91721,7 +90419,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -91736,7 +90434,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -91750,7 +90448,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -91818,7 +90516,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -91888,7 +90586,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -92018,7 +90716,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -92091,7 +90789,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -92248,7 +90946,7 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -92385,25 +91083,8 @@ function SharavathiDentalCollegeShimogaPage({ data }: { data: any }) {
     );
 }
 
-function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -92421,7 +91102,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -92524,7 +91205,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -92601,7 +91282,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -92635,7 +91316,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -92687,7 +91368,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -92756,7 +91437,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -92777,7 +91458,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -92837,7 +91518,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -92908,7 +91589,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -92923,7 +91604,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -92937,7 +91618,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -93005,7 +91686,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -93075,7 +91756,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -93205,7 +91886,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -93278,7 +91959,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -93435,7 +92116,7 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -93572,25 +92253,8 @@ function ShimogaInstituteOfMedicalSciencesShimogaPage({ data }: { data: any }) {
     );
 }
 
-function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -93608,7 +92272,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -93711,7 +92375,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -93788,7 +92452,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -93822,7 +92486,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -93874,7 +92538,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -93943,7 +92607,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -93964,7 +92628,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -94024,7 +92688,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -94095,7 +92759,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -94110,7 +92774,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -94124,7 +92788,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -94192,7 +92856,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -94262,7 +92926,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -94392,7 +93056,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -94465,7 +93129,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -94622,7 +93286,7 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -94759,25 +93423,8 @@ function ShriAtalBihariVajpayeeInstituteOfMedicalSciencePage({ data }: { data: a
     );
 }
 
-function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -94795,7 +93442,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -94898,7 +93545,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -94975,7 +93622,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -95009,7 +93656,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -95061,7 +93708,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -95130,7 +93777,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -95151,7 +93798,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -95211,7 +93858,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -95282,7 +93929,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -95297,7 +93944,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -95311,7 +93958,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -95379,7 +94026,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -95449,7 +94096,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -95579,7 +94226,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -95652,7 +94299,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -95809,7 +94456,7 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -95946,25 +94593,8 @@ function ShymanuruShivashankarappaInstituteOfMedicalSciencesDavangerePage({ data
     );
 }
 
-function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -95982,7 +94612,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -96085,7 +94715,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -96162,7 +94792,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -96196,7 +94826,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -96248,7 +94878,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -96317,7 +94947,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -96338,7 +94968,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -96398,7 +95028,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -96469,7 +95099,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -96484,7 +95114,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -96498,7 +95128,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -96566,7 +95196,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -96636,7 +95266,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -96766,7 +95396,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -96839,7 +95469,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -96996,7 +95626,7 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -97133,25 +95763,8 @@ function SiddagangaMedicalCollegeAndResearchInstituteTumkurPage({ data }: { data
     );
 }
 
-function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -97169,7 +95782,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -97272,7 +95885,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -97349,7 +95962,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -97383,7 +95996,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -97435,7 +96048,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -97504,7 +96117,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -97525,7 +96138,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -97585,7 +96198,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -97656,7 +96269,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -97671,7 +96284,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -97685,7 +96298,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -97753,7 +96366,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -97823,7 +96436,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -97953,7 +96566,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -98026,7 +96639,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -98183,7 +96796,7 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -98320,25 +96933,8 @@ function SriBasaveshwaraMedicalCollegeAndHospitalChitradurgaPage({ data }: { dat
     );
 }
 
-function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaRamanagaraPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaRamanagaraPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -98356,7 +96952,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -98459,7 +97055,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -98536,7 +97132,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -98570,7 +97166,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -98622,7 +97218,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -98691,7 +97287,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -98712,7 +97308,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -98772,7 +97368,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -98843,7 +97439,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -98858,7 +97454,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -98872,7 +97468,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -98940,7 +97536,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -99010,7 +97606,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -99140,7 +97736,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -99213,7 +97809,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -99370,7 +97966,7 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -99507,25 +98103,8 @@ function SriChamundeshwariMedicalCollegeHospitalAndResearchInstituteChannapatnaR
     );
 }
 
-function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -99543,7 +98122,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -99646,7 +98225,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -99723,7 +98302,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -99757,7 +98336,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -99809,7 +98388,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -99878,7 +98457,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -99899,7 +98478,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -99959,7 +98538,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -100030,7 +98609,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -100045,7 +98624,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -100059,7 +98638,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -100127,7 +98706,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -100197,7 +98776,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -100327,7 +98906,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -100400,7 +98979,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -100557,7 +99136,7 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -100694,25 +99273,8 @@ function SriDeviInstituteOfMedicalSciencesAndResearchCentreTumkurPage({ data }: 
     );
 }
 
-function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -100730,7 +99292,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -100833,7 +99395,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -100910,7 +99472,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -100944,7 +99506,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -100996,7 +99558,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -101065,7 +99627,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -101086,7 +99648,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -101146,7 +99708,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -101217,7 +99779,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -101232,7 +99794,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -101246,7 +99808,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -101314,7 +99876,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -101384,7 +99946,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -101514,7 +100076,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -101587,7 +100149,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -101744,7 +100306,7 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -101881,25 +100443,8 @@ function SriDharmasthalaManjunatheswaraDentalCollegeSatturDharwadPage({ data }: 
     );
 }
 
-function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -101917,7 +100462,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -102020,7 +100565,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -102097,7 +100642,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -102131,7 +100676,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -102183,7 +100728,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -102252,7 +100797,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -102273,7 +100818,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -102333,7 +100878,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -102404,7 +100949,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -102419,7 +100964,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -102433,7 +100978,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -102501,7 +101046,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -102571,7 +101116,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -102701,7 +101246,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -102774,7 +101319,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -102931,7 +101476,7 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -103068,25 +101613,8 @@ function SriDharmasthalaManjunatheshwaraMedicalCollegeDharwadPage({ data }: { da
     );
 }
 
-function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -103104,7 +101632,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -103207,7 +101735,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -103284,7 +101812,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -103318,7 +101846,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -103370,7 +101898,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -103439,7 +101967,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -103460,7 +101988,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -103520,7 +102048,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -103591,7 +102119,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -103606,7 +102134,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -103620,7 +102148,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -103688,7 +102216,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -103758,7 +102286,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -103888,7 +102416,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -103961,7 +102489,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -104118,7 +102646,7 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -104255,25 +102783,8 @@ function SriHasanambaDentalCollegeAndHospitalHassanPage({ data }: { data: any })
     );
 }
 
-function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -104291,7 +102802,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -104394,7 +102905,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -104471,7 +102982,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -104505,7 +103016,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -104557,7 +103068,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -104626,7 +103137,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -104647,7 +103158,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -104707,7 +103218,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -104778,7 +103289,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -104793,7 +103304,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -104807,7 +103318,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -104875,7 +103386,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -104945,7 +103456,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -105075,7 +103586,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -105148,7 +103659,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -105305,7 +103816,7 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -105442,25 +103953,8 @@ function SriJagadguruMurugharajendraDentalCollegeChitradurgaPage({ data }: { dat
     );
 }
 
-function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikkaballapuraPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikkaballapuraPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -105478,7 +103972,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -105581,7 +104075,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -105658,7 +104152,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -105692,7 +104186,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -105744,7 +104238,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -105813,7 +104307,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -105834,7 +104328,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -105894,7 +104388,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -105965,7 +104459,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -105980,7 +104474,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -105994,7 +104488,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -106062,7 +104556,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -106132,7 +104626,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -106262,7 +104756,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -106335,7 +104829,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -106492,7 +104986,7 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -106629,25 +105123,8 @@ function SriMadhusudanSaiInstituteOfMedicalSciencesAndResearchMuddenahalliChikka
     );
 }
 
-function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -106665,7 +105142,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -106768,7 +105245,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -106845,7 +105322,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -106879,7 +105356,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -106931,7 +105408,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -107000,7 +105477,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -107021,7 +105498,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -107081,7 +105558,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -107152,7 +105629,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -107167,7 +105644,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -107181,7 +105658,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -107249,7 +105726,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -107319,7 +105796,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -107449,7 +105926,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -107522,7 +105999,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -107679,7 +106156,7 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -107816,25 +106293,8 @@ function SriRajivGandhiDentalCollegeCholaNagarBangalorePage({ data }: { data: an
     );
 }
 
-function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -107852,7 +106312,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -107955,7 +106415,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -108032,7 +106492,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -108066,7 +106526,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -108118,7 +106578,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -108187,7 +106647,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -108208,7 +106668,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -108268,7 +106728,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -108339,7 +106799,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -108354,7 +106814,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -108368,7 +106828,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -108436,7 +106896,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -108506,7 +106966,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -108636,7 +107096,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -108709,7 +107169,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -108866,7 +107326,7 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -109003,25 +107463,8 @@ function SrinivasInstituteOfMedicalScienceAndResearchCentreMangalorePage({ data 
     );
 }
 
-function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -109039,7 +107482,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -109142,7 +107585,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -109219,7 +107662,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -109253,7 +107696,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -109305,7 +107748,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -109374,7 +107817,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -109395,7 +107838,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -109455,7 +107898,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -109526,7 +107969,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -109541,7 +107984,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -109555,7 +107998,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -109623,7 +108066,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -109693,7 +108136,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -109823,7 +108266,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -109896,7 +108339,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -110053,7 +108496,7 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -110190,25 +108633,8 @@ function SrinivasaInstituteOfDentalScienceMangalorePage({ data }: { data: any })
     );
 }
 
-function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function StJohnsMedicalCollegeBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -110226,7 +108652,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -110329,7 +108755,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -110406,7 +108832,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -110440,7 +108866,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -110492,7 +108918,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -110561,7 +108987,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -110582,7 +109008,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -110642,7 +109068,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -110713,7 +109139,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -110728,7 +109154,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -110742,7 +109168,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -110810,7 +109236,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -110880,7 +109306,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -111010,7 +109436,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -111083,7 +109509,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -111240,7 +109666,7 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -111377,25 +109803,8 @@ function StJohnsMedicalCollegeBangalorePage({ data }: { data: any }) {
     );
 }
 
-function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -111413,7 +109822,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -111516,7 +109925,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -111593,7 +110002,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -111627,7 +110036,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -111679,7 +110088,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -111748,7 +110157,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -111769,7 +110178,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -111829,7 +110238,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -111900,7 +110309,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -111915,7 +110324,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -111929,7 +110338,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -111997,7 +110406,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -112067,7 +110476,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -112197,7 +110606,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -112270,7 +110679,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -112427,7 +110836,7 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -112564,25 +110973,8 @@ function SubbaiahInstituteOfDentalScienceShimogaPage({ data }: { data: any }) {
     );
 }
 
-function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -112600,7 +110992,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -112703,7 +111095,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -112780,7 +111172,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -112814,7 +111206,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -112866,7 +111258,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -112935,7 +111327,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -112956,7 +111348,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -113016,7 +111408,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -113087,7 +111479,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -113102,7 +111494,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -113116,7 +111508,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -113184,7 +111576,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -113254,7 +111646,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -113384,7 +111776,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -113457,7 +111849,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -113614,7 +112006,7 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -113751,25 +112143,8 @@ function SubbaiahInstituteOfMedicalScienceShimogaPage({ data }: { data: any }) {
     );
 }
 
-function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -113787,7 +112162,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -113890,7 +112265,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -113967,7 +112342,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -114001,7 +112376,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -114053,7 +112428,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -114122,7 +112497,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -114143,7 +112518,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -114203,7 +112578,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -114274,7 +112649,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -114289,7 +112664,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -114303,7 +112678,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -114371,7 +112746,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -114441,7 +112816,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -114571,7 +112946,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -114644,7 +113019,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -114801,7 +113176,7 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -114938,25 +113313,8 @@ function TheOxfordMedicalCollegeHospitalAndResearchCentreBangalorePage({ data }:
     );
 }
 
-function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -114974,7 +113332,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -115077,7 +113435,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -115154,7 +113512,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -115188,7 +113546,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -115240,7 +113598,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -115309,7 +113667,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -115330,7 +113688,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -115390,7 +113748,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -115461,7 +113819,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -115476,7 +113834,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -115490,7 +113848,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -115558,7 +113916,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -115628,7 +113986,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -115758,7 +114116,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -115831,7 +114189,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -115988,7 +114346,7 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -116125,25 +114483,8 @@ function VijayanagarInstituteOfMedicalSciencesBellaryPage({ data }: { data: any 
     );
 }
 
-function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -116161,7 +114502,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -116264,7 +114605,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -116341,7 +114682,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -116375,7 +114716,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -116427,7 +114768,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -116496,7 +114837,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -116517,7 +114858,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -116577,7 +114918,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -116648,7 +114989,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -116663,7 +115004,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -116677,7 +115018,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -116745,7 +115086,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -116815,7 +115156,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -116945,7 +115286,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -117018,7 +115359,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -117175,7 +115516,7 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -117312,25 +115653,8 @@ function VokkaligaraSanghaDentalCollegeAndHospitalVVPuramBangalorePage({ data }:
     );
 }
 
-function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -117348,7 +115672,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -117451,7 +115775,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -117528,7 +115852,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -117562,7 +115886,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -117614,7 +115938,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -117683,7 +116007,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -117704,7 +116028,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -117764,7 +116088,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -117835,7 +116159,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -117850,7 +116174,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -117864,7 +116188,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -117932,7 +116256,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -118002,7 +116326,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -118132,7 +116456,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -118205,7 +116529,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -118362,7 +116686,7 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -118499,25 +116823,8 @@ function VydehiInstituteOfDentalSciencesAndResearchCentreWhitefieldRoadBangalore
     );
 }
 
-function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -118535,7 +116842,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -118638,7 +116945,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -118715,7 +117022,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -118749,7 +117056,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -118801,7 +117108,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -118870,7 +117177,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -118891,7 +117198,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -118951,7 +117258,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -119022,7 +117329,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -119037,7 +117344,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -119051,7 +117358,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -119119,7 +117426,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -119189,7 +117496,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -119319,7 +117626,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -119392,7 +117699,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -119549,7 +117856,7 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -119686,25 +117993,8 @@ function VydehiInstituteOfMedicalScienceAndResearchCentreBangalorePage({ data }:
     );
 }
 
-function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
+function YenepoyaMedicalCollegeMangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
   const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
@@ -119722,7 +118012,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name} campus`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -119825,7 +118115,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -119902,7 +118192,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -119936,7 +118226,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {(tabs ?? []).map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -119988,7 +118278,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -120057,7 +118347,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -120078,7 +118368,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as [string, string, string][]).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -120138,7 +118428,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {(courses ?? []).map((course, index) => (
 
                                     <div
                                         key={course.title}
@@ -120209,7 +118499,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -120224,7 +118514,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {(feeRows ?? []).map((row, index) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -120238,7 +118528,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee, feeIndex) => (
                                                         <td
                                                             key={feeIndex}
                                                             className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
@@ -120306,7 +118596,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {(eligibility ?? []).map((item, index) => (
 
                                     <div
                                         key={index}
@@ -120376,7 +118666,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {(requiredDocuments ?? []).map((document) => (
 
                                         <div
                                             key={document}
@@ -120506,7 +118796,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item) => (
 
                                         <div
                                             key={item}
@@ -120579,7 +118869,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service) => (
 
                                             <div
                                                 key={service}
@@ -120736,7 +119026,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -120873,7 +119163,7 @@ function YenepoyaMedicalCollegeMangalorePage({ data }: { data: any }) {
     );
 }
 
-const detailRenderers: Record<string, (props: { data: any }) => any> = {
+const detailRenderers: Record<string, (props: { data: CollegeDetailData }) => JSX.Element> = {
   "a-j-institute-of-dental-sciences": AJInstituteOfDentalSciencesMangalorePage,
   "a-j-institute-of-medical-sciences": AJInstituteOfMedicalSciencesMangalorePage,
   "academy-of-medical-education-dental-college": AcademyOfMedicalEducationDentalCollegeRaichurPage,
@@ -120978,7 +119268,7 @@ const detailRenderers: Record<string, (props: { data: any }) => any> = {
   "yenepoya-medical-college": YenepoyaMedicalCollegeMangalorePage
 };
 
-export default function MedicalCollegeDetailsRenderer({ slug, data }: { slug: string; data: any }) {
+export default function MedicalCollegeDetailsRenderer({ slug, data }: { slug: string; data: CollegeDetailData }) {
   const Detail = detailRenderers[slug];
   if (!Detail) return null;
   return <Detail data={data} />;

@@ -1,34 +1,109 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ElementType, type SyntheticEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, Building2, CheckCircle2, GraduationCap, IndianRupee, MapPin, Phone, Mail, Star, Users } from "lucide-react";
 
+type CollegeTabId =
+  | "admission"
+  | "courses"
+  | "eligibility"
+  | "placements"
+  | "contact"
+  | "reviews";
+
+interface CollegeDetailTab {
+  id: CollegeTabId;
+  label: string;
+  icon: ElementType;
+}
+
+interface CollegeCourse {
+  title: string;
+  type: string;
+  description: string;
+  duration: string;
+}
+
+interface CollegeFeeRow {
+  code: string;
+  course: string;
+  fees: (string | number)[];
+}
+
+interface CollegeCard {
+  title: string;
+  text: string;
+}
+
+interface CollegeReview {
+  name: string;
+  course: string;
+  review: string;
+}
+
+interface CollegeInfo {
+  name: string;
+  abbr: string;
+  kindLabel: string;
+  area: string;
+  affiliation: string;
+  titleLine1: string;
+  titleLine2: string;
+  headline: string;
+  locationLine: string;
+  fieldLabel: string;
+  quickFacts: [string, string | number][];
+  about: string[];
+  programmesLabel: string;
+  programmeCardText: string;
+  city: string;
+  campusCardText: string;
+  chooseStep: string;
+  counsellingStep: string;
+  coursesHeading: string;
+  coursesIntro: string;
+  feeHeaders: string[];
+  feeNote: string;
+  examCards: CollegeCard[];
+  careerIntro: string;
+  careerCards: CollegeCard[];
+  careerSupport: string[];
+  services: string[];
+  reviews: CollegeReview[];
+  guidanceWord: string;
+  ctaText: string;
+}
+
+interface CollegeDetailData {
+  collegeImage: string;
+  collegeLogo?: string;
+  college: CollegeInfo;
+  courses: CollegeCourse[];
+  feeRows: CollegeFeeRow[];
+  eligibility: string[];
+  requiredDocuments: string[];
+  tabs: CollegeDetailTab[];
+}
 
 
 
 
 
-function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+
+
+function AakashGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -45,7 +120,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -148,7 +223,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -225,7 +300,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -259,7 +334,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -311,7 +386,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -380,8 +455,8 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
-                                        [
+                                    {([
+[
                                             "01",
                                             "Choose Course",
                                             college.chooseStep,
@@ -401,7 +476,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -461,7 +536,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -532,7 +607,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -547,7 +622,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -561,10 +636,10 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -629,7 +704,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -657,11 +732,11 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -671,11 +746,11 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -699,7 +774,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -759,11 +834,11 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -775,11 +850,11 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -791,11 +866,11 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -829,7 +904,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -902,7 +977,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -1059,7 +1134,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -1196,26 +1271,18 @@ function AakashGroupOfInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -1232,7 +1299,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -1335,7 +1402,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -1412,7 +1479,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -1446,7 +1513,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -1498,7 +1565,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -1567,7 +1634,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -1588,7 +1655,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -1648,7 +1715,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -1719,7 +1786,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -1734,7 +1801,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -1748,10 +1815,10 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -1816,7 +1883,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -1844,11 +1911,11 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -1858,11 +1925,11 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -1886,7 +1953,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -1946,11 +2013,11 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -1962,11 +2029,11 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -1978,11 +2045,11 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -2016,7 +2083,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -2089,7 +2156,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -2246,7 +2313,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -2383,26 +2450,18 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function AcharyaInstituteOfHealthSciencesPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -2419,7 +2478,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -2522,7 +2581,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -2599,7 +2658,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -2633,7 +2692,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -2685,7 +2744,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -2754,7 +2813,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -2775,7 +2834,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -2835,7 +2894,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -2906,7 +2965,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -2921,7 +2980,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -2935,10 +2994,10 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -3003,7 +3062,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -3031,11 +3090,11 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -3045,11 +3104,11 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -3073,7 +3132,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -3133,11 +3192,11 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -3149,11 +3208,11 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -3165,11 +3224,11 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -3203,7 +3262,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -3276,7 +3335,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -3433,7 +3492,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -3570,26 +3629,18 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: any }) {
     );
 }
 
-function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function AdityaGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -3606,7 +3657,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -3709,7 +3760,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -3786,7 +3837,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -3820,7 +3871,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -3872,7 +3923,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -3941,7 +3992,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -3962,7 +4013,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -4022,7 +4073,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -4093,7 +4144,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -4108,7 +4159,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -4122,10 +4173,10 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -4190,7 +4241,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -4218,11 +4269,11 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -4232,11 +4283,11 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -4260,7 +4311,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -4320,11 +4371,11 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -4336,11 +4387,11 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -4352,11 +4403,11 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -4390,7 +4441,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -4463,7 +4514,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -4620,7 +4671,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -4757,26 +4808,18 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-function DayanandaSagarUniversityPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function DayanandaSagarUniversityPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -4793,7 +4836,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -4896,7 +4939,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -4973,7 +5016,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -5007,7 +5050,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -5059,7 +5102,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -5128,7 +5171,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -5149,7 +5192,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -5209,7 +5252,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -5280,7 +5323,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -5295,7 +5338,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -5309,10 +5352,10 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -5377,7 +5420,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -5405,11 +5448,11 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -5419,11 +5462,11 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -5447,7 +5490,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -5507,11 +5550,11 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -5523,11 +5566,11 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -5539,11 +5582,11 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -5577,7 +5620,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -5650,7 +5693,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -5807,7 +5850,7 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -5944,26 +5987,18 @@ function DayanandaSagarUniversityPage({ data }: { data: any }) {
     );
 }
 
-function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -5980,7 +6015,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -6083,7 +6118,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -6160,7 +6195,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -6194,7 +6229,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -6246,7 +6281,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -6315,7 +6350,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -6336,7 +6371,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -6396,7 +6431,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -6467,7 +6502,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -6482,7 +6517,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -6496,10 +6531,10 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -6564,7 +6599,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -6592,11 +6627,11 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -6606,11 +6641,11 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -6634,7 +6669,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -6694,11 +6729,11 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -6710,11 +6745,11 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -6726,11 +6761,11 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -6764,7 +6799,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -6837,7 +6872,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -6994,7 +7029,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -7131,26 +7166,18 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function EastPointGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -7167,7 +7194,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -7270,7 +7297,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -7347,7 +7374,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -7381,7 +7408,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -7433,7 +7460,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -7502,7 +7529,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -7523,7 +7550,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -7583,7 +7610,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -7654,7 +7681,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -7669,7 +7696,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -7683,10 +7710,10 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -7751,7 +7778,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -7779,11 +7806,11 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -7793,11 +7820,11 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -7821,7 +7848,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -7881,11 +7908,11 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -7897,11 +7924,11 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -7913,11 +7940,11 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -7951,7 +7978,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -8024,7 +8051,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -8181,7 +8208,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -8318,26 +8345,18 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-function EastWestCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function EastWestCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -8354,7 +8373,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -8457,7 +8476,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -8534,7 +8553,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -8568,7 +8587,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -8620,7 +8639,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -8689,7 +8708,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -8710,7 +8729,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -8770,7 +8789,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -8841,7 +8860,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -8856,7 +8875,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -8870,10 +8889,10 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -8938,7 +8957,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -8966,11 +8985,11 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -8980,11 +8999,11 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -9008,7 +9027,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -9068,11 +9087,11 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -9084,11 +9103,11 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -9100,11 +9119,11 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -9138,7 +9157,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -9211,7 +9230,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -9368,7 +9387,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -9505,26 +9524,18 @@ function EastWestCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function EastWestCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -9541,7 +9552,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -9644,7 +9655,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -9721,7 +9732,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -9755,7 +9766,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -9807,7 +9818,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -9876,7 +9887,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -9897,7 +9908,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -9957,7 +9968,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -10028,7 +10039,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -10043,7 +10054,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -10057,10 +10068,10 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -10125,7 +10136,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -10153,11 +10164,11 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -10167,11 +10178,11 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -10195,7 +10206,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -10255,11 +10266,11 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -10271,11 +10282,11 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -10287,11 +10298,11 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -10325,7 +10336,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -10398,7 +10409,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -10555,7 +10566,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -10692,26 +10703,18 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function GauthamCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -10728,7 +10731,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -10831,7 +10834,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -10908,7 +10911,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -10942,7 +10945,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -10994,7 +10997,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -11063,7 +11066,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -11084,7 +11087,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -11144,7 +11147,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -11215,7 +11218,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -11230,7 +11233,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -11244,10 +11247,10 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -11312,7 +11315,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -11340,11 +11343,11 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -11354,11 +11357,11 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -11382,7 +11385,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -11442,11 +11445,11 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -11458,11 +11461,11 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -11474,11 +11477,11 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -11512,7 +11515,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -11585,7 +11588,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -11742,7 +11745,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -11879,26 +11882,18 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function GouthamCollegePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function GouthamCollegePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -11915,7 +11910,7 @@ function GouthamCollegePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -12018,7 +12013,7 @@ function GouthamCollegePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -12095,7 +12090,7 @@ function GouthamCollegePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -12129,7 +12124,7 @@ function GouthamCollegePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -12181,7 +12176,7 @@ function GouthamCollegePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -12250,7 +12245,7 @@ function GouthamCollegePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -12271,7 +12266,7 @@ function GouthamCollegePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -12331,7 +12326,7 @@ function GouthamCollegePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -12402,7 +12397,7 @@ function GouthamCollegePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -12417,7 +12412,7 @@ function GouthamCollegePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -12431,10 +12426,10 @@ function GouthamCollegePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -12499,7 +12494,7 @@ function GouthamCollegePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -12527,11 +12522,11 @@ function GouthamCollegePage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -12541,11 +12536,11 @@ function GouthamCollegePage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -12569,7 +12564,7 @@ function GouthamCollegePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -12629,11 +12624,11 @@ function GouthamCollegePage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -12645,11 +12640,11 @@ function GouthamCollegePage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -12661,11 +12656,11 @@ function GouthamCollegePage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -12699,7 +12694,7 @@ function GouthamCollegePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -12772,7 +12767,7 @@ function GouthamCollegePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -12929,7 +12924,7 @@ function GouthamCollegePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -13066,26 +13061,18 @@ function GouthamCollegePage({ data }: { data: any }) {
     );
 }
 
-function HarshaInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function HarshaInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -13102,7 +13089,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -13205,7 +13192,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -13282,7 +13269,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -13316,7 +13303,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -13368,7 +13355,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -13437,7 +13424,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -13458,7 +13445,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -13518,7 +13505,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -13589,7 +13576,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -13604,7 +13591,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -13618,10 +13605,10 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -13686,7 +13673,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -13714,11 +13701,11 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -13728,11 +13715,11 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -13756,7 +13743,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -13816,11 +13803,11 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -13832,11 +13819,11 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -13848,11 +13835,11 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -13886,7 +13873,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -13959,7 +13946,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -14116,7 +14103,7 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -14253,26 +14240,18 @@ function HarshaInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function KarnatakaCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -14289,7 +14268,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -14392,7 +14371,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -14469,7 +14448,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -14503,7 +14482,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -14555,7 +14534,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -14624,7 +14603,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -14645,7 +14624,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -14705,7 +14684,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -14776,7 +14755,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -14791,7 +14770,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -14805,10 +14784,10 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -14873,7 +14852,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -14901,11 +14880,11 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -14915,11 +14894,11 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -14943,7 +14922,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -15003,11 +14982,11 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -15019,11 +14998,11 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -15035,11 +15014,11 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -15073,7 +15052,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -15146,7 +15125,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -15303,7 +15282,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -15440,26 +15419,18 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function KrupanidhiCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -15476,7 +15447,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -15579,7 +15550,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -15656,7 +15627,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -15690,7 +15661,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -15742,7 +15713,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -15811,7 +15782,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -15832,7 +15803,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -15892,7 +15863,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -15963,7 +15934,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -15978,7 +15949,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -15992,10 +15963,10 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -16060,7 +16031,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -16088,11 +16059,11 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -16102,11 +16073,11 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -16130,7 +16101,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -16190,11 +16161,11 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -16206,11 +16177,11 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -16222,11 +16193,11 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -16260,7 +16231,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -16333,7 +16304,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -16490,7 +16461,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -16627,26 +16598,18 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function KrupanidhiGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -16663,7 +16626,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -16766,7 +16729,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -16843,7 +16806,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -16877,7 +16840,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -16929,7 +16892,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -16998,7 +16961,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -17019,7 +16982,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -17079,7 +17042,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -17150,7 +17113,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -17165,7 +17128,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -17179,10 +17142,10 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -17247,7 +17210,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -17275,11 +17238,11 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -17289,11 +17252,11 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -17317,7 +17280,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -17377,11 +17340,11 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -17393,11 +17356,11 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -17409,11 +17372,11 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -17447,7 +17410,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -17520,7 +17483,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -17677,7 +17640,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -17814,26 +17777,18 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function LittleFlowerGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -17850,7 +17805,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -17953,7 +17908,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -18030,7 +17985,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -18064,7 +18019,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -18116,7 +18071,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -18185,7 +18140,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -18206,7 +18161,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -18266,7 +18221,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -18337,7 +18292,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -18352,7 +18307,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -18366,10 +18321,10 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -18434,7 +18389,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -18462,11 +18417,11 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -18476,11 +18431,11 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -18504,7 +18459,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -18564,11 +18519,11 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -18580,11 +18535,11 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -18596,11 +18551,11 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -18634,7 +18589,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -18707,7 +18662,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -18864,7 +18819,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -19001,26 +18956,18 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function MalligeCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -19037,7 +18984,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -19140,7 +19087,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -19217,7 +19164,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -19251,7 +19198,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -19303,7 +19250,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -19372,7 +19319,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -19393,7 +19340,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -19453,7 +19400,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -19524,7 +19471,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -19539,7 +19486,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -19553,10 +19500,10 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -19621,7 +19568,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -19649,11 +19596,11 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -19663,11 +19610,11 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -19691,7 +19638,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -19751,11 +19698,11 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -19767,11 +19714,11 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -19783,11 +19730,11 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -19821,7 +19768,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -19894,7 +19841,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -20051,7 +19998,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -20188,26 +20135,18 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function ManjunathaCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -20224,7 +20163,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -20327,7 +20266,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -20404,7 +20343,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -20438,7 +20377,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -20490,7 +20429,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -20559,7 +20498,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -20580,7 +20519,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -20640,7 +20579,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -20711,7 +20650,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -20726,7 +20665,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -20740,10 +20679,10 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -20808,7 +20747,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -20836,11 +20775,11 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -20850,11 +20789,11 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -20878,7 +20817,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -20938,11 +20877,11 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -20954,11 +20893,11 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -20970,11 +20909,11 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -21008,7 +20947,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -21081,7 +21020,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -21238,7 +21177,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -21375,26 +21314,18 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -21411,7 +21342,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -21514,7 +21445,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -21591,7 +21522,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -21625,7 +21556,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -21677,7 +21608,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -21746,7 +21677,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -21767,7 +21698,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -21827,7 +21758,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -21898,7 +21829,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -21913,7 +21844,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -21927,10 +21858,10 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -21995,7 +21926,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -22023,11 +21954,11 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -22037,11 +21968,11 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -22065,7 +21996,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -22125,11 +22056,11 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -22141,11 +22072,11 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -22157,11 +22088,11 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -22195,7 +22126,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -22268,7 +22199,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -22425,7 +22356,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -22562,26 +22493,18 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: any }) {
     );
 }
 
-function MvjCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function MvjCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -22598,7 +22521,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -22701,7 +22624,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -22778,7 +22701,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -22812,7 +22735,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -22864,7 +22787,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -22933,7 +22856,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -22954,7 +22877,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -23014,7 +22937,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -23085,7 +23008,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -23100,7 +23023,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -23114,10 +23037,10 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -23182,7 +23105,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -23210,11 +23133,11 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -23224,11 +23147,11 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -23252,7 +23175,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -23312,11 +23235,11 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -23328,11 +23251,11 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -23344,11 +23267,11 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -23382,7 +23305,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -23455,7 +23378,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -23612,7 +23535,7 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -23749,26 +23672,18 @@ function MvjCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function MvmGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -23785,7 +23700,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -23888,7 +23803,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -23965,7 +23880,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -23999,7 +23914,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -24051,7 +23966,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -24120,7 +24035,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -24141,7 +24056,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -24201,7 +24116,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -24272,7 +24187,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -24287,7 +24202,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -24301,10 +24216,10 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -24369,7 +24284,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -24397,11 +24312,11 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -24411,11 +24326,11 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -24439,7 +24354,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -24499,11 +24414,11 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -24515,11 +24430,11 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -24531,11 +24446,11 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -24569,7 +24484,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -24642,7 +24557,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -24799,7 +24714,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -24936,26 +24851,18 @@ function MvmGroupOfInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function NargundCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -24972,7 +24879,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -25075,7 +24982,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -25152,7 +25059,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -25186,7 +25093,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -25238,7 +25145,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -25307,7 +25214,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -25328,7 +25235,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -25388,7 +25295,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -25459,7 +25366,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -25474,7 +25381,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -25488,10 +25395,10 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -25556,7 +25463,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -25584,11 +25491,11 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -25598,11 +25505,11 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -25626,7 +25533,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -25686,11 +25593,11 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -25702,11 +25609,11 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -25718,11 +25625,11 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -25756,7 +25663,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -25829,7 +25736,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -25986,7 +25893,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -26123,26 +26030,18 @@ function NargundCollegeOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function OxbridgeGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -26159,7 +26058,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -26262,7 +26161,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -26339,7 +26238,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -26373,7 +26272,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -26425,7 +26324,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -26494,7 +26393,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -26515,7 +26414,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -26575,7 +26474,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -26646,7 +26545,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -26661,7 +26560,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -26675,10 +26574,10 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -26743,7 +26642,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -26771,11 +26670,11 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -26785,11 +26684,11 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -26813,7 +26712,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -26873,11 +26772,11 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -26889,11 +26788,11 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -26905,11 +26804,11 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -26943,7 +26842,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -27016,7 +26915,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -27173,7 +27072,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -27310,26 +27209,18 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function PadmashreeGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -27346,7 +27237,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -27449,7 +27340,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -27526,7 +27417,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -27560,7 +27451,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -27612,7 +27503,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -27681,7 +27572,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -27702,7 +27593,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -27762,7 +27653,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -27833,7 +27724,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -27848,7 +27739,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -27862,10 +27753,10 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -27930,7 +27821,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -27958,11 +27849,11 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -27972,11 +27863,11 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -28000,7 +27891,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -28060,11 +27951,11 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -28076,11 +27967,11 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -28092,11 +27983,11 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -28130,7 +28021,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -28203,7 +28094,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -28360,7 +28251,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -28497,26 +28388,18 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-function PesUniversityPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function PesUniversityPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -28533,7 +28416,7 @@ function PesUniversityPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -28636,7 +28519,7 @@ function PesUniversityPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -28713,7 +28596,7 @@ function PesUniversityPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -28747,7 +28630,7 @@ function PesUniversityPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -28799,7 +28682,7 @@ function PesUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -28868,7 +28751,7 @@ function PesUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -28889,7 +28772,7 @@ function PesUniversityPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -28949,7 +28832,7 @@ function PesUniversityPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -29020,7 +28903,7 @@ function PesUniversityPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -29035,7 +28918,7 @@ function PesUniversityPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -29049,10 +28932,10 @@ function PesUniversityPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -29117,7 +29000,7 @@ function PesUniversityPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -29145,11 +29028,11 @@ function PesUniversityPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -29159,11 +29042,11 @@ function PesUniversityPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -29187,7 +29070,7 @@ function PesUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -29247,11 +29130,11 @@ function PesUniversityPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -29263,11 +29146,11 @@ function PesUniversityPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -29279,11 +29162,11 @@ function PesUniversityPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -29317,7 +29200,7 @@ function PesUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -29390,7 +29273,7 @@ function PesUniversityPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -29547,7 +29430,7 @@ function PesUniversityPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -29684,26 +29567,18 @@ function PesUniversityPage({ data }: { data: any }) {
     );
 }
 
-function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -29720,7 +29595,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -29823,7 +29698,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -29900,7 +29775,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -29934,7 +29809,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -29986,7 +29861,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -30055,7 +29930,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -30076,7 +29951,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -30136,7 +30011,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -30207,7 +30082,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -30222,7 +30097,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -30236,10 +30111,10 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -30304,7 +30179,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -30332,11 +30207,11 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -30346,11 +30221,11 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -30374,7 +30249,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -30434,11 +30309,11 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -30450,11 +30325,11 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -30466,11 +30341,11 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -30504,7 +30379,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -30577,7 +30452,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -30734,7 +30609,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -30871,26 +30746,18 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: any }) {
     );
 }
 
-function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -30907,7 +30774,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -31010,7 +30877,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -31087,7 +30954,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -31121,7 +30988,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -31173,7 +31040,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -31242,7 +31109,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -31263,7 +31130,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -31323,7 +31190,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -31394,7 +31261,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -31409,7 +31276,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -31423,10 +31290,10 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -31491,7 +31358,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -31519,11 +31386,11 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -31533,11 +31400,11 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -31561,7 +31428,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -31621,11 +31488,11 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -31637,11 +31504,11 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -31653,11 +31520,11 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -31691,7 +31558,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -31764,7 +31631,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -31921,7 +31788,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -32058,26 +31925,18 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: any
     );
 }
 
-function RrCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function RrCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -32094,7 +31953,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -32197,7 +32056,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -32274,7 +32133,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -32308,7 +32167,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -32360,7 +32219,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -32429,7 +32288,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -32450,7 +32309,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -32510,7 +32369,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -32581,7 +32440,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -32596,7 +32455,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -32610,10 +32469,10 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -32678,7 +32537,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -32706,11 +32565,11 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -32720,11 +32579,11 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -32748,7 +32607,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -32808,11 +32667,11 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -32824,11 +32683,11 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -32840,11 +32699,11 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -32878,7 +32737,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -32951,7 +32810,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -33108,7 +32967,7 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -33245,26 +33104,18 @@ function RrCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function RrCollegeOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function RrCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -33281,7 +33132,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -33384,7 +33235,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -33461,7 +33312,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -33495,7 +33346,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -33547,7 +33398,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -33616,7 +33467,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -33637,7 +33488,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -33697,7 +33548,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -33768,7 +33619,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -33783,7 +33634,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -33797,10 +33648,10 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -33865,7 +33716,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -33893,11 +33744,11 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -33907,11 +33758,11 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -33935,7 +33786,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -33995,11 +33846,11 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -34011,11 +33862,11 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -34027,11 +33878,11 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -34065,7 +33916,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -34138,7 +33989,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -34295,7 +34146,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -34432,26 +34283,18 @@ function RrCollegeOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function RvCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function RvCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -34468,7 +34311,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -34571,7 +34414,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -34648,7 +34491,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -34682,7 +34525,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -34734,7 +34577,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -34803,7 +34646,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -34824,7 +34667,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -34884,7 +34727,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -34955,7 +34798,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -34970,7 +34813,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -34984,10 +34827,10 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -35052,7 +34895,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -35080,11 +34923,11 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -35094,11 +34937,11 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -35122,7 +34965,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -35182,11 +35025,11 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -35198,11 +35041,11 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -35214,11 +35057,11 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -35252,7 +35095,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -35325,7 +35168,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -35482,7 +35325,7 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -35619,26 +35462,18 @@ function RvCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -35655,7 +35490,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -35758,7 +35593,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -35835,7 +35670,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -35869,7 +35704,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -35921,7 +35756,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -35990,7 +35825,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -36011,7 +35846,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -36071,7 +35906,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -36142,7 +35977,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -36157,7 +35992,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -36171,10 +36006,10 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -36239,7 +36074,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -36267,11 +36102,11 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -36281,11 +36116,11 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -36309,7 +36144,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -36369,11 +36204,11 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -36385,11 +36220,11 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -36401,11 +36236,11 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -36439,7 +36274,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -36512,7 +36347,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -36669,7 +36504,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -36806,26 +36641,18 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: any }) {
     );
 }
 
-function SapthagiriNpsUniversityPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function SapthagiriNpsUniversityPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -36842,7 +36669,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -36945,7 +36772,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -37022,7 +36849,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -37056,7 +36883,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -37108,7 +36935,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -37177,7 +37004,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -37198,7 +37025,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -37258,7 +37085,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -37329,7 +37156,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -37344,7 +37171,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -37358,10 +37185,10 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -37426,7 +37253,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -37454,11 +37281,11 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -37468,11 +37295,11 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -37496,7 +37323,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -37556,11 +37383,11 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -37572,11 +37399,11 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -37588,11 +37415,11 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -37626,7 +37453,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -37699,7 +37526,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -37856,7 +37683,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -37993,26 +37820,18 @@ function SapthagiriNpsUniversityPage({ data }: { data: any }) {
     );
 }
 
-function SbGroupOfInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function SbGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -38029,7 +37848,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -38132,7 +37951,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -38209,7 +38028,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -38243,7 +38062,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -38295,7 +38114,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -38364,7 +38183,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -38385,7 +38204,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -38445,7 +38264,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -38516,7 +38335,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -38531,7 +38350,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -38545,10 +38364,10 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -38613,7 +38432,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -38641,11 +38460,11 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -38655,11 +38474,11 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -38683,7 +38502,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -38743,11 +38562,11 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -38759,11 +38578,11 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -38775,11 +38594,11 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -38813,7 +38632,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -38886,7 +38705,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -39043,7 +38862,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -39180,26 +38999,18 @@ function SbGroupOfInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-function SjbCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function SjbCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -39216,7 +39027,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -39319,7 +39130,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -39396,7 +39207,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -39430,7 +39241,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -39482,7 +39293,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -39551,7 +39362,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -39572,7 +39383,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -39632,7 +39443,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -39703,7 +39514,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -39718,7 +39529,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -39732,10 +39543,10 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -39800,7 +39611,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -39828,11 +39639,11 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -39842,11 +39653,11 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -39870,7 +39681,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -39930,11 +39741,11 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -39946,11 +39757,11 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -39962,11 +39773,11 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -40000,7 +39811,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -40073,7 +39884,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -40230,7 +40041,7 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -40367,26 +40178,18 @@ function SjbCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -40403,7 +40206,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -40506,7 +40309,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -40583,7 +40386,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -40617,7 +40420,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -40669,7 +40472,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -40738,7 +40541,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -40759,7 +40562,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -40819,7 +40622,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -40890,7 +40693,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -40905,7 +40708,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -40919,10 +40722,10 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -40987,7 +40790,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -41015,11 +40818,11 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -41029,11 +40832,11 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -41057,7 +40860,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -41117,11 +40920,11 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -41133,11 +40936,11 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -41149,11 +40952,11 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -41187,7 +40990,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -41260,7 +41063,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -41417,7 +41220,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -41554,26 +41357,18 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function SpurthyCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -41590,7 +41385,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -41693,7 +41488,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -41770,7 +41565,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -41804,7 +41599,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -41856,7 +41651,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -41925,7 +41720,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -41946,7 +41741,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -42006,7 +41801,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -42077,7 +41872,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -42092,7 +41887,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -42106,10 +41901,10 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -42174,7 +41969,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -42202,11 +41997,11 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -42216,11 +42011,11 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -42244,7 +42039,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -42304,11 +42099,11 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -42320,11 +42115,11 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -42336,11 +42131,11 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -42374,7 +42169,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -42447,7 +42242,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -42604,7 +42399,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -42741,26 +42536,18 @@ function SpurthyCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function SpurthyCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -42777,7 +42564,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -42880,7 +42667,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -42957,7 +42744,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -42991,7 +42778,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -43043,7 +42830,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -43112,7 +42899,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -43133,7 +42920,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -43193,7 +42980,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -43264,7 +43051,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -43279,7 +43066,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -43293,10 +43080,10 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -43361,7 +43148,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -43389,11 +43176,11 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -43403,11 +43190,11 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -43431,7 +43218,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -43491,11 +43278,11 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -43507,11 +43294,11 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -43523,11 +43310,11 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -43561,7 +43348,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -43634,7 +43421,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -43791,7 +43578,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -43928,26 +43715,18 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function SriLakshmiCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -43964,7 +43743,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -44067,7 +43846,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -44144,7 +43923,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -44178,7 +43957,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -44230,7 +44009,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -44299,7 +44078,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -44320,7 +44099,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -44380,7 +44159,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -44451,7 +44230,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -44466,7 +44245,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -44480,10 +44259,10 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -44548,7 +44327,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -44576,11 +44355,11 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -44590,11 +44369,11 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -44618,7 +44397,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -44678,11 +44457,11 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -44694,11 +44473,11 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -44710,11 +44489,11 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -44748,7 +44527,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -44821,7 +44600,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -44978,7 +44757,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -45115,26 +44894,18 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function TJohnCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -45151,7 +44922,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -45254,7 +45025,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -45331,7 +45102,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -45365,7 +45136,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -45417,7 +45188,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -45486,7 +45257,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -45507,7 +45278,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -45567,7 +45338,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -45638,7 +45409,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -45653,7 +45424,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -45667,10 +45438,10 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -45735,7 +45506,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -45763,11 +45534,11 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -45777,11 +45548,11 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -45805,7 +45576,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -45865,11 +45636,11 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -45881,11 +45652,11 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -45897,11 +45668,11 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -45935,7 +45706,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -46008,7 +45779,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -46165,7 +45936,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -46302,26 +46073,18 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function TheOxfordCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -46338,7 +46101,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -46441,7 +46204,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -46518,7 +46281,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -46552,7 +46315,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -46604,7 +46367,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -46673,7 +46436,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -46694,7 +46457,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -46754,7 +46517,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -46825,7 +46588,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -46840,7 +46603,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -46854,10 +46617,10 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -46922,7 +46685,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -46950,11 +46713,11 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -46964,11 +46727,11 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -46992,7 +46755,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -47052,11 +46815,11 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -47068,11 +46831,11 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -47084,11 +46847,11 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -47122,7 +46885,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -47195,7 +46958,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -47352,7 +47115,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -47489,26 +47252,18 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: any }) {
     );
 }
 
-function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function TheOxfordCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -47525,7 +47280,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -47628,7 +47383,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -47705,7 +47460,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -47739,7 +47494,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -47791,7 +47546,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -47860,7 +47615,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -47881,7 +47636,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -47941,7 +47696,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -48012,7 +47767,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -48027,7 +47782,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -48041,10 +47796,10 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -48109,7 +47864,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -48137,11 +47892,11 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -48151,11 +47906,11 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -48179,7 +47934,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -48239,11 +47994,11 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -48255,11 +48010,11 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -48271,11 +48026,11 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -48309,7 +48064,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -48382,7 +48137,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -48539,7 +48294,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -48676,26 +48431,18 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function VimsBangalorePage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function VimsBangalorePage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -48712,7 +48459,7 @@ function VimsBangalorePage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -48815,7 +48562,7 @@ function VimsBangalorePage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -48892,7 +48639,7 @@ function VimsBangalorePage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -48926,7 +48673,7 @@ function VimsBangalorePage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -48978,7 +48725,7 @@ function VimsBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -49047,7 +48794,7 @@ function VimsBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -49068,7 +48815,7 @@ function VimsBangalorePage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -49128,7 +48875,7 @@ function VimsBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -49199,7 +48946,7 @@ function VimsBangalorePage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -49214,7 +48961,7 @@ function VimsBangalorePage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -49228,10 +48975,10 @@ function VimsBangalorePage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -49296,7 +49043,7 @@ function VimsBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -49324,11 +49071,11 @@ function VimsBangalorePage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -49338,11 +49085,11 @@ function VimsBangalorePage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -49366,7 +49113,7 @@ function VimsBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -49426,11 +49173,11 @@ function VimsBangalorePage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -49442,11 +49189,11 @@ function VimsBangalorePage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -49458,11 +49205,11 @@ function VimsBangalorePage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -49496,7 +49243,7 @@ function VimsBangalorePage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -49569,7 +49316,7 @@ function VimsBangalorePage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -49726,7 +49473,7 @@ function VimsBangalorePage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -49863,26 +49610,18 @@ function VimsBangalorePage({ data }: { data: any }) {
     );
 }
 
-function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function VivekanandaCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -49899,7 +49638,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -50002,7 +49741,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -50079,7 +49818,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -50113,7 +49852,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -50165,7 +49904,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -50234,7 +49973,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -50255,7 +49994,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -50315,7 +50054,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -50386,7 +50125,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -50401,7 +50140,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -50415,10 +50154,10 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -50483,7 +50222,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -50511,11 +50250,11 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -50525,11 +50264,11 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -50553,7 +50292,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -50613,11 +50352,11 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -50629,11 +50368,11 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -50645,11 +50384,11 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -50683,7 +50422,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -50756,7 +50495,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -50913,7 +50652,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -51050,26 +50789,18 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function VydehiInstituteOfNursingSciencesPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -51086,7 +50817,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -51189,7 +50920,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -51266,7 +50997,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -51300,7 +51031,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -51352,7 +51083,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -51421,7 +51152,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -51442,7 +51173,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -51502,7 +51233,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -51573,7 +51304,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -51588,7 +51319,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -51602,10 +51333,10 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -51670,7 +51401,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -51698,11 +51429,11 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -51712,11 +51443,11 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -51740,7 +51471,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -51800,11 +51531,11 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -51816,11 +51547,11 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -51832,11 +51563,11 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -51870,7 +51601,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -51943,7 +51674,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -52100,7 +51831,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -52237,26 +51968,18 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: any }) {
     );
 }
 
-function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function VydehiInstituteOfPharmacyPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -52273,7 +51996,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -52376,7 +52099,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -52453,7 +52176,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -52487,7 +52210,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -52539,7 +52262,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -52608,7 +52331,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -52629,7 +52352,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -52689,7 +52412,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -52760,7 +52483,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -52775,7 +52498,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -52789,10 +52512,10 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -52857,7 +52580,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -52885,11 +52608,11 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -52899,11 +52622,11 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -52927,7 +52650,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -52987,11 +52710,11 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -53003,11 +52726,11 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -53019,11 +52742,11 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -53057,7 +52780,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -53130,7 +52853,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -53287,7 +53010,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -53424,26 +53147,18 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: any }) {
     );
 }
 
-function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
-  type Course = {
-    title: string;
-    duration: string;
-    type: string;
-    description: string;
-};
-  type FeeRow = {
-    code: string;
-    course: string;
-    fees: string[];
-};
-  type Tab =
-    | "admission"
-    | "courses"
-    | "eligibility"
-    | "placements"
-    | "contact"
-    | "reviews";
-  const { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs } = data;
+function VymakGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
+  type Tab = CollegeTabId;
+  const {
+    collegeImage,
+    collegeLogo,
+    college,
+    courses = [],
+    feeRows = [],
+    eligibility = [],
+    requiredDocuments = [],
+    tabs = [],
+  } = data;
 
     const [activeTab, setActiveTab] = useState<Tab>("admission");
 
@@ -53460,7 +53175,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
                         src={collegeImage}
                         alt={`${college.name}`}
                         className="absolute inset-0 h-full w-full object-cover object-center"
-                        onError={(event) => {
+                        onError={(event: SyntheticEvent<HTMLImageElement>) => {
                             event.currentTarget.style.display = "none";
                         }}
                     />
@@ -53563,7 +53278,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
                                                 src={collegeLogo}
                                                 alt={`${college.name} logo`}
                                                 className="relative h-full w-full bg-white object-contain p-1"
-                                                onError={(event) => {
+                                                onError={(event: SyntheticEvent<HTMLImageElement>) => {
                                                     event.currentTarget.style.display = "none";
                                                 }}
                                             />
@@ -53640,7 +53355,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
 
                     <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
 
-                        {college.quickFacts.map(([label, value], index) => (
+                        {(college.quickFacts ?? []).map(([label, value], index) => (
 
                             <div
                                 key={label}
@@ -53674,7 +53389,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
             <section className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md">
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
-                        {tabs.map((tab) => {
+                        {tabs.map((tab: CollegeDetailTab) => {
                             const Icon = tab.icon;
                             const isActive = activeTab === tab.id;
 
@@ -53726,7 +53441,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 max-w-5xl space-y-5 text-[16px] leading-8 text-slate-600">
 
-                                    {college.about.map((paragraph) => (
+                                    {(college.about ?? []).map((paragraph: string) => (
                                         <p key={paragraph}>{paragraph}</p>
                                     ))}
 
@@ -53795,7 +53510,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-8 grid gap-5 md:grid-cols-4">
 
-                                    {[
+                                    {([
                                         [
                                             "01",
                                             "Choose Course",
@@ -53816,7 +53531,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
                                             "Complete Admission",
                                             "Submit documents and complete the applicable admission formalities.",
                                         ],
-                                    ].map(([number, title, description]) => (
+                                    ] as const).map(([number, title, description]) => (
 
                                         <div
                                             key={number}
@@ -53876,7 +53591,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-2">
 
-                                {courses.map((course, index) => (
+                                {courses.map((course: CollegeCourse, index: number) => (
 
                                     <div
                                         key={course.title}
@@ -53947,7 +53662,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
                                                     Course
                                                 </th>
 
-                                                {college.feeHeaders.map((header) => (
+                                                {(college.feeHeaders ?? []).map((header: string) => (
                                                     <th
                                                         key={header}
                                                         className="px-5 py-4 text-sm font-bold"
@@ -53962,7 +53677,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                         <tbody>
 
-                                            {feeRows.map((row, index) => (
+                                            {feeRows.map((row: CollegeFeeRow, index: number) => (
 
                                                 <tr
                                                     key={`${row.code}-${row.course}`}
@@ -53976,10 +53691,10 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
                                                         {row.course}
                                                     </td>
 
-                                                    {row.fees.map((fee, feeIndex) => (
+                                                    {(row.fees ?? []).map((fee: string | number, feeIndex: number) => (
                                                         <td
                                                             key={feeIndex}
-                                                            className={`px-5 py-5 text-sm ${feeIndex === row.fees.length - 1
+                                                            className={`px-5 py-5 text-sm ${feeIndex === (row.fees ?? []).length - 1
                                                                 ? "font-extrabold text-[#a71320]"
                                                                 : "text-slate-600"
                                                                 }`}
@@ -54044,7 +53759,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-4">
 
-                                {eligibility.map((item, index) => (
+                                {eligibility.map((item: string, index: number) => (
 
                                     <div
                                         key={index}
@@ -54072,11 +53787,11 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <GraduationCap className="h-8 w-8 text-[#2E3281]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[0].title}
+                                        {(college.examCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[0].text}
+                                        {(college.examCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -54086,11 +53801,11 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
                                     <Building2 className="h-8 w-8 text-[#a71320]" />
 
                                     <h3 className="mt-5 text-2xl font-extrabold text-[#2E3281]">
-                                        {college.examCards[1].title}
+                                        {(college.examCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-4 text-sm leading-7 text-slate-600">
-                                        {college.examCards[1].text}
+                                        {(college.examCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -54114,7 +53829,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                    {requiredDocuments.map((document) => (
+                                    {requiredDocuments.map((document: string) => (
 
                                         <div
                                             key={document}
@@ -54174,11 +53889,11 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[0].title}
+                                        {(college.careerCards?.[0]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[0].text}
+                                        {(college.careerCards?.[0]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -54190,11 +53905,11 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[1].title}
+                                        {(college.careerCards?.[1]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[1].text}
+                                        {(college.careerCards?.[1]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -54206,11 +53921,11 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
                                     </div>
 
                                     <h3 className="mt-5 text-xl font-bold text-[#2E3281]">
-                                        {college.careerCards[2].title}
+                                        {(college.careerCards?.[2]?.title ?? "")}
                                     </h3>
 
                                     <p className="mt-3 text-sm leading-7 text-slate-500">
-                                        {college.careerCards[2].text}
+                                        {(college.careerCards?.[2]?.text ?? "")}
                                     </p>
 
                                 </div>
@@ -54244,7 +53959,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                 <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                                    {college.careerSupport.map((item) => (
+                                    {(college.careerSupport ?? []).map((item: string) => (
 
                                         <div
                                             key={item}
@@ -54317,7 +54032,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
 
                                     <div className="mt-7 grid gap-3 sm:grid-cols-2">
 
-                                        {college.services.map((service) => (
+                                        {(college.services ?? []).map((service: string) => (
 
                                             <div
                                                 key={service}
@@ -54474,7 +54189,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
 
                             <div className="grid gap-5 md:grid-cols-3">
 
-                                {college.reviews.map((review) => (
+                                {(college.reviews ?? []).map((review: CollegeReview) => (
 
                                     <div
                                         key={`${review.name}-${review.course}`}
@@ -54611,7 +54326,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: any }) {
     );
 }
 
-const detailRenderers: Record<string, (props: { data: any }) => any> = {
+const detailRenderers: Record<string, (props: { data: CollegeDetailData }) => JSX.Element> = {
   "aakash-group-of-institutions": AakashGroupOfInstitutionsPage,
   "acharya-bm-reddy-college-of-pharmacy": AcharyaBmReddyCollegeOfPharmacyPage,
   "acharya-institute-of-health-sciences": AcharyaInstituteOfHealthSciencesPage,
@@ -54660,7 +54375,7 @@ const detailRenderers: Record<string, (props: { data: any }) => any> = {
   "vymak-group-of-institutions": VymakGroupOfInstitutionsPage
 };
 
-export default function NursingCollegeDetailsRenderer({ slug, data }: { slug: string; data: any }) {
+export default function NursingCollegeDetailsRenderer({ slug, data }: { slug: string; data: CollegeDetailData }) {
   const Detail = detailRenderers[slug];
   if (!Detail) return null;
   return <Detail data={data} />;
