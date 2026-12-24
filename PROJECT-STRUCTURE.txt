@@ -1,0 +1,35 @@
+medical-education/
+├── app/
+│   ├── [collegeSlug]/                 # Existing root-level college routes
+│   ├── paramedical/
+│   ├── paramedicalcolleges/
+│   │   ├── [collegeSlug]/             # New nested Paramedical detail route
+│   │   └── page.tsx
+│   ├── components/
+│   │   ├── colleges/
+│   │   ├── ParamedicalCollege/
+│   │   ├── Courses/
+│   │   ├── Header.tsx
+│   │   └── Footer.tsx
+│   ├── data/
+│   │   ├── paramedicalColleges.ts
+│   │   ├── paramedicalAssetMap.ts
+│   │   └── colleges/
+│   ├── layout.tsx
+│   └── globals.css
+├── public/
+│   ├── images/
+│   │   ├── paramedical-colleges/
+│   │   ├── paramedical-logos/
+│   │   └── ...
+│   └── college-search-index.json
+├── scripts/
+├── imports/
+├── package.json
+├── package-lock.json
+├── next.config.js
+├── tsconfig.json
+├── render.yaml
+├── .gitignore
+├── PROJECT-AUDIT.md
+└── DEPLOYMENT-RENDER.md
