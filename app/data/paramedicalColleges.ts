@@ -138,7 +138,7 @@ const rawParamedicalColleges: ParamedicalCollege[] = [
     courseSource: "https://www.dayanandasagar.edu/dscpms/course",
     image: DEFAULT_CAMPUS_IMAGE,
     logo: "",
-    href: "/dayananda-sagar-college-of-para-medical-sciences",
+    href: "/dayananda-sagara-paramedical",
   },
   {
     id: 7,

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { paramedicalColleges as paramedicalCollegeData } from "@/app/data/paramedicalColleges";
 
 import FacebookIcon from "@mui/icons-material/Facebook";
 import InstagramIcon from "@mui/icons-material/Instagram";
@@ -16,6 +17,7 @@ import SearchIcon from "@mui/icons-material/Search";
 type MenuChild = {
   label: string;
   href: string;
+  children?: MenuChild[];
 };
 
 type MenuItem = {
@@ -30,21 +32,43 @@ type SearchItem = MenuChild & {
 
 const menuItems: MenuItem[] = [
   { label: "Home", href: "/" },
-  {
-    label: "About Us",
-    children: [
-      { label: "About Us", href: "/aboutUs" },
-      { label: "Why Choose Us", href: "/why-choose-us" },
-    ],
-  },
+  { label: "About Us", href: "/aboutUs" },
   {
     label: "Courses",
     children: [
-      { label: "MBBS", href: "/mbbs" },
-      { label: "Engineering", href: "/engineering" },
-      { label: "Management", href: "/management" },
-      { label: "Nursing", href: "/nursing" },
-      { label: "Paramedical", href: "/paramedical" },
+      { label: "MBBS", href: "/mbbs", children: [
+        { label: "MBBS", href: "/mbbs" }, { label: "BDS", href: "/mbbs" },
+        { label: "MDS", href: "/mbbs" }, { label: "MD", href: "/mbbs" },
+        { label: "MS", href: "/mbbs" }, { label: "BAMS", href: "/mbbs" },
+        { label: "BHMS", href: "/mbbs" },
+      ]},
+      { label: "Engineering", href: "/engineering", children: [
+        { label: "B.E. / B.Tech", href: "/engineering" }, { label: "M.E. / M.Tech", href: "/engineering" },
+        { label: "Computer Science Engineering", href: "/engineering" }, { label: "Mechanical Engineering", href: "/engineering" },
+        { label: "Civil Engineering", href: "/engineering" }, { label: "Electrical Engineering", href: "/engineering" },
+        { label: "Electronics and Communication", href: "/engineering" },
+      ]},
+      { label: "Management", href: "/management", children: [
+        { label: "BBA", href: "/management" }, { label: "MBA", href: "/management" },
+        { label: "B.Com", href: "/management" }, { label: "BBM", href: "/management" },
+        { label: "M.Com", href: "/management" }, { label: "PGDM", href: "/management" },
+      ]},
+      { label: "Nursing", href: "/nursing", children: [
+        { label: "B.Sc. Nursing", href: "/nursing" }, { label: "GNM", href: "/nursing" },
+        { label: "ANM", href: "/nursing" }, { label: "M.Sc. Nursing", href: "/nursing" },
+        { label: "Post Basic B.Sc. Nursing", href: "/nursing" },
+      ]},
+      { label: "Paramedical", href: "/paramedical", children: [
+        { label: "Diploma in Medical Laboratory Technology (DMLT)", href: "/paramedical" },
+        { label: "Diploma in Medical Imaging Technology (DMIT)", href: "/paramedical" },
+        { label: "Diploma in Health Inspector (DHI)", href: "/paramedical" },
+        { label: "Diploma in Medical Records Technology (DMRT)", href: "/paramedical" },
+        { label: "Diploma in Operation Theatre and Anaesthesia Technology", href: "/paramedical" },
+        { label: "Diploma in Dialysis Technology (DDT)", href: "/paramedical" },
+        { label: "Diploma in Ophthalmic Technology", href: "/paramedical" },
+        { label: "Diploma in Dental Mechanics (DDM)", href: "/paramedical" },
+        { label: "Diploma in Dental Hygiene (DDH)", href: "/paramedical" },
+      ]},
     ],
   },
   {
@@ -67,9 +91,46 @@ const menuItems: MenuItem[] = [
   {
     label: "Entrance Exams",
     children: [
-      { label: "NEET UG", href: "/compare/neet-ug" },
-      { label: "NEET PG", href: "/compare/neet-pg" },
-      { label: "KEA Counselling", href: "/compare/kea" },
+      {
+        label: "MBBS",
+        href: "/mbbs",
+        children: [
+          { label: "NEET UG", href: "/compare/neet-ug" },
+          { label: "NEET PG", href: "/compare/neet-pg" },
+        ],
+      },
+      {
+        label: "Engineering",
+        href: "/engineering",
+        children: [
+          { label: "KCET", href: "https://cetonline.karnataka.gov.in/kea/" },
+          { label: "JEE Main", href: "https://jeemain.nta.nic.in/" },
+        ],
+      },
+      {
+        label: "Management",
+        href: "/management",
+        children: [
+          { label: "CAT", href: "https://iimcat.ac.in/" },
+          { label: "MAT", href: "https://mat.aima.in/" },
+          { label: "CMAT", href: "https://exams.nta.ac.in/CMAT/" },
+          { label: "KMAT", href: "https://kmatindia.com/" },
+        ],
+      },
+      {
+        label: "Nursing",
+        href: "/nursing",
+        children: [
+          { label: "KEA Counselling", href: "/compare/kea" },
+        ],
+      },
+      {
+        label: "Paramedical",
+        href: "/paramedical",
+        children: [
+          { label: "KEA Counselling", href: "/compare/kea" },
+        ],
+      },
     ],
   },
 ];
@@ -90,10 +151,17 @@ const searchablePages: SearchItem[] = [
   { label: "Engineering Colleges", href: "/engineeringcolleges", keywords: "engg engineering college colleges be btech" },
   { label: "Management Colleges", href: "/managementcolleges", keywords: "mba bba management college colleges" },
   { label: "Nursing Colleges", href: "/nursingcolleges", keywords: "nursing college colleges bsc pharmacy" },
+  { label: "Paramedical Colleges", href: "/paramedicalcolleges", keywords: "paramedical para medical college colleges diploma dmlt" },
   { label: "Blogs", href: "/", keywords: "blog articles news" },
-  { label: "NEET UG", href: "/", keywords: "entrance exam mbbs neet" },
-  { label: "NEET PG", href: "/", keywords: "entrance exam md ms neet" },
-  { label: "KEA Counselling", href: "/compare/kea", keywords: "entrance exam cet counselling engineering" },
+  { label: "NEET UG", href: "/compare/neet-ug", keywords: "entrance exam mbbs neet undergraduate" },
+  { label: "NEET PG", href: "/compare/neet-pg", keywords: "entrance exam md ms neet postgraduate" },
+  { label: "KEA Counselling", href: "/compare/kea", keywords: "entrance exam cet counselling engineering nursing paramedical" },
+  { label: "KCET", href: "https://cetonline.karnataka.gov.in/kea/", keywords: "engineering entrance exam karnataka cet" },
+  { label: "JEE Main", href: "https://jeemain.nta.nic.in/", keywords: "engineering entrance exam jee main" },
+  { label: "CAT", href: "https://iimcat.ac.in/", keywords: "management mba entrance exam cat" },
+  { label: "MAT", href: "https://mat.aima.in/", keywords: "management mba entrance exam mat" },
+  { label: "CMAT", href: "https://exams.nta.ac.in/CMAT/", keywords: "management mba entrance exam cmat" },
+  { label: "KMAT", href: "https://kmatindia.com/", keywords: "management mba entrance exam kmat" },
   { label: "Contact", href: "/contact", keywords: "contact us phone email enquiry" },
 ];
 
@@ -369,6 +437,13 @@ const dentalCollegeNames: string[] = [
   "Employees State Insurance Corporation Dental College",
 ];
 
+/* ---------------- PARAMEDICAL COLLEGES ---------------- */
+// Reuse the existing paramedical data so names and slugs stay in sync
+// with the college listing and individual college detail pages.
+const paramedicalColleges: CollegeTuple[] = paramedicalCollegeData.map(
+  (college) => [college.name, college.slug] as const
+);
+
 /* ---------------- ALL COLLEGES FOR SEARCH ----------------
    Route patterns (change if your real routes differ):
    nursing    -> /<slug>
@@ -381,6 +456,11 @@ const collegeSearchItems: SearchItem[] = [
     nursingColleges,
     "Nursing / Pharmacy",
     "nursing pharmacy college colleges bsc gnm bpharm"
+  ),
+  ...buildItems(
+    paramedicalColleges,
+    "Paramedical",
+    "paramedical para medical college colleges diploma dmlt dmit dhi dmrt dialysis operation theatre ophthalmic"
   ),
   ...buildItems(
     engineeringColleges,
@@ -416,6 +496,8 @@ const allSearchablePages: SearchItem[] = [
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [mobileDropdown, setMobileDropdown] = useState<string | null>(null);
+  const [mobileCourseCategory, setMobileCourseCategory] = useState<string | null>(null);
+  const [desktopDropdown, setDesktopDropdown] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -478,10 +560,12 @@ export default function Header() {
   const closeMobileMenu = () => {
     setIsOpen(false);
     setMobileDropdown(null);
+    setMobileCourseCategory(null);
   };
 
   const toggleMobileDropdown = (label: string) => {
     setMobileDropdown((current) => current === label ? null : label);
+    setMobileCourseCategory(null);
   };
 
   const openSearchResult = (href: string) => {
@@ -536,49 +620,74 @@ export default function Header() {
             </div>
           </Link>
 
-          {/* DESKTOP NAVIGATION */}
+          {/* DESKTOP NAVIGATION: only Courses and Entrance Exams have dropdowns */}
           <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
             {menuItems.map((item) => {
               const hasDropdown = !!item.children?.length;
+              if (!hasDropdown) return (
+                <Link key={item.label} href={item.href || "/"} className="relative flex items-center gap-1 px-3 py-2.5 text-[17px] font-medium text-white hover:text-dark rounded-lg transition group whitespace-nowrap">
+                  <span>{item.label}</span>
+                  <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-dark scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
+                </Link>
+              );
 
-              if (!hasDropdown) {
-                return (
-                  <Link
-                    key={item.label}
-                    href={item.href || "/"}
-                    className="relative flex items-center gap-1 px-3 py-2.5 text-[17px] font-medium text-white hover:text-dark rounded-lg transition group whitespace-nowrap"
-                  >
-                    <span>{item.label}</span>
-                    <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-dark scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
-                  </Link>
-                );
-              }
+              const isCategoryMenu = item.label === "Courses" || item.label === "Entrance Exams";
+              const defaultCategory = item.children?.[0]?.label;
+              const activeCategory = item.children?.find((child) => `${item.label}/${child.label}` === desktopDropdown)
+                || item.children?.find((child) => child.label === defaultCategory);
 
               return (
-                <div key={item.label} className="relative group">
-                  <button
-                    type="button"
-                    className="relative flex items-center gap-1 px-3 py-2.5 text-[17px] font-medium text-white hover:text-dark rounded-lg transition whitespace-nowrap"
-                  >
+                <div key={item.label} className="relative group" onMouseLeave={() => setDesktopDropdown(null)}>
+                  <button type="button" aria-haspopup="true" aria-expanded={!!activeCategory && (desktopDropdown === `${item.label}/${activeCategory.label}` || desktopDropdown === item.label)}
+                    onClick={() => setDesktopDropdown((current) => current === (isCategoryMenu ? `${item.label}/${defaultCategory}` : item.label) ? null : (isCategoryMenu ? `${item.label}/${defaultCategory}` : item.label))}
+                    className="relative flex items-center gap-1 px-3 py-2.5 text-[17px] font-medium text-white hover:text-dark rounded-lg transition whitespace-nowrap">
                     <span>{item.label}</span>
                     <ExpandMoreIcon fontSize="small" className="transition-transform duration-300 group-hover:rotate-180" />
                     <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-blue-600 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
                   </button>
 
-                  <div className="absolute top-full left-0 pt-2 invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 z-50">
-                    <div className="w-64 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden">
-                      {item.children?.map((child) => (
-                        <Link
-                          key={child.href}
-                          href={child.href}
-                          className="flex items-center justify-between gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition border-b border-gray-100 last:border-b-0"
-                        >
-                          <span>{child.label}</span>
-                          <ChevronRightIcon fontSize="small" className="text-gray-400 transition-transform duration-200" />
-                        </Link>
-                      ))}
+                  {isCategoryMenu ? (
+                    <div className="absolute top-full left-0 pt-2 z-[100] invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200">
+                      <div className="flex w-[min(620px,calc(100vw-32px))] max-h-[min(75vh,560px)] overflow-hidden bg-white border border-gray-100 rounded-xl shadow-2xl">
+                        <div className="w-[220px] shrink-0 overflow-y-auto border-r border-gray-100 bg-white">
+                          {item.children?.map((child) => {
+                            const key = `${item.label}/${child.label}`;
+                            const selected = desktopDropdown === key || (!desktopDropdown && child.label === defaultCategory);
+                            return (
+                              <button key={key} type="button" onMouseEnter={() => setDesktopDropdown(key)} onFocus={() => setDesktopDropdown(key)} onClick={() => setDesktopDropdown(key)} aria-expanded={selected}
+                                className={`w-full flex items-center justify-between px-4 py-3 text-left text-sm border-b border-gray-100 transition ${selected ? "bg-blue-50 text-blue-600" : "text-gray-700 hover:bg-blue-50 hover:text-blue-600"}`}>
+                                <span>{child.label}</span><ChevronRightIcon fontSize="small" className={selected ? "text-blue-600" : "text-gray-400"} />
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="min-w-0 flex-1 max-h-[min(75vh,560px)] overflow-y-auto overscroll-contain bg-gray-50">
+                          {activeCategory?.children?.length ? (
+                            <div className="py-2">
+                              <div className="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-5 py-3"><p className="text-sm font-semibold text-gray-800">{activeCategory.label} {item.label === "Courses" ? "Courses" : "Entrance Exams"}</p></div>
+                              {activeCategory.children.map((course) => (
+                                <Link key={`${activeCategory.label}/${course.label}`} href={course.href} onClick={() => setDesktopDropdown(null)} className="flex items-start gap-2 px-5 py-3 text-[13px] leading-5 text-gray-600 hover:bg-blue-50 hover:text-blue-600 transition">
+                                  <ChevronRightIcon fontSize="small" className="mt-0.5 shrink-0 text-gray-400" /><span>{course.label}</span>
+                                </Link>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="flex h-full min-h-[180px] items-center justify-center px-6 text-center text-sm text-gray-400">Select a category to view its entrance exams.</div>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="absolute top-full left-0 pt-2 z-[100] invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200">
+                      <div className="w-56 overflow-hidden rounded-xl border border-gray-100 bg-white py-1 shadow-2xl">
+                        {item.children?.map((child) => (
+                          <Link key={child.label} href={child.href} onClick={() => setDesktopDropdown(null)} className="flex items-center justify-between px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                            <span>{child.label}</span><ChevronRightIcon fontSize="small" className="text-gray-400" />
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -690,6 +799,7 @@ export default function Header() {
               onClick={() => {
                 setIsOpen((previous) => !previous);
                 setMobileDropdown(null);
+                setMobileCourseCategory(null);
               }}
               className="lg:hidden p-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
               aria-label="Toggle Menu"
@@ -709,58 +819,57 @@ export default function Header() {
         {/* MOBILE NAVIGATION */}
         {isOpen && (
           <div className="lg:hidden border-t border-gray-100 bg-white shadow-lg">
-            <nav className="max-w-7xl mx-auto px-4 py-3">
+            <nav className="max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain px-3 sm:px-4 py-3">
               <div className="flex flex-col">
                 {menuItems.map((item) => {
                   const hasDropdown = !!item.children?.length;
-
-                  if (!hasDropdown) {
-                    return (
-                      <Link
-                        key={item.label}
-                        href={item.href || "/"}
-                        onClick={closeMobileMenu}
-                        className="flex items-center justify-between px-4 py-3 text-gray-700 font-medium text-sm hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                      >
-                        <span>{item.label}</span>
-                        <ChevronRightIcon fontSize="small" className="text-gray-400" />
-                      </Link>
-                    );
-                  }
+                  if (!hasDropdown) return (
+                    <Link key={item.label} href={item.href || "/"} onClick={closeMobileMenu}
+                      className="flex items-center justify-between px-4 py-3 text-gray-700 font-medium text-sm hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">
+                      <span>{item.label}</span><ChevronRightIcon fontSize="small" className="text-gray-400" />
+                    </Link>
+                  );
 
                   const isDropdownOpen = mobileDropdown === item.label;
-
                   return (
-                    <div key={item.label}>
-                      <button
-                        type="button"
-                        onClick={() => toggleMobileDropdown(item.label)}
-                        className="w-full flex items-center justify-between px-4 py-3 text-gray-700 font-medium text-sm hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                      >
-                        <span>{item.label}</span>
-                        <ExpandMoreIcon
-                          fontSize="small"
-                          className={`transition-transform duration-300 ${isDropdownOpen ? "rotate-180 text-blue-600" : ""}`}
-                        />
+                    <div key={item.label} className="border-b border-gray-100 last:border-0">
+                      <button type="button" onClick={() => toggleMobileDropdown(item.label)} aria-expanded={isDropdownOpen}
+                        className="w-full flex items-center justify-between px-4 py-3 text-gray-700 font-medium text-sm hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">
+                        <span>{item.label}</span><ExpandMoreIcon fontSize="small" className={`transition-transform duration-200 ${isDropdownOpen ? "rotate-180 text-blue-600" : ""}`} />
                       </button>
-
-                      <div
-                        className={`overflow-hidden transition-all duration-300 ${isDropdownOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"}`}
-                      >
-                        <div className="ml-4 mb-2 border-l-2 border-blue-100">
-                          {item.children?.map((child) => (
-                            <Link
-                              key={child.href}
-                              href={child.href}
-                              onClick={closeMobileMenu}
-                              className="flex items-center justify-between px-4 py-2.5 text-sm text-gray-600 hover:text-blue-600 hover:bg-blue-50 transition"
-                            >
-                              <span>{child.label}</span>
-                              <ChevronRightIcon fontSize="small" className="text-gray-400" />
-                            </Link>
-                          ))}
+                      {isDropdownOpen && (
+                        <div className="mb-2 ml-3 border-l-2 border-blue-100 bg-gray-50/70 rounded-r-lg">
+                          {item.children?.map((child) => {
+                            const key = `${item.label}/${child.label}`;
+                            const nested = !!child.children?.length;
+                            const expanded = mobileCourseCategory === key;
+                            if (!nested) return (
+                              <Link key={key} href={child.href} onClick={closeMobileMenu} className="flex items-center justify-between px-4 py-3 text-sm text-gray-600 hover:bg-blue-50 hover:text-blue-600">
+                                <span>{child.label}</span><ChevronRightIcon fontSize="small" className="text-gray-400" />
+                              </Link>
+                            );
+                            return (
+                              <div key={key} className="border-b border-gray-100 last:border-0">
+                                <div className="flex items-center">
+                                  <Link href={child.href} onClick={closeMobileMenu} className="min-w-0 flex-1 px-4 py-3 text-sm text-gray-700 hover:text-blue-600">{child.label}</Link>
+                                  <button type="button" aria-label={`Show ${child.label} courses`} aria-expanded={expanded} onClick={() => setMobileCourseCategory(expanded ? null : key)} className="px-4 py-3 text-gray-500 hover:text-blue-600">
+                                    <ExpandMoreIcon fontSize="small" className={`transition-transform ${expanded ? "rotate-180 text-blue-600" : ""}`} />
+                                  </button>
+                                </div>
+                                {expanded && (
+                                  <div className="bg-white border-t border-gray-100 py-1">
+                                    {child.children?.map((course) => (
+                                      <Link key={`${key}/${course.label}`} href={course.href} onClick={closeMobileMenu} className="flex items-start gap-2 px-6 py-2.5 text-[13px] leading-5 text-gray-600 hover:bg-blue-50 hover:text-blue-600">
+                                        <ChevronRightIcon fontSize="small" className="mt-0.5 shrink-0 text-gray-400" /><span>{course.label}</span>
+                                      </Link>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
-                      </div>
+                      )}
                     </div>
                   );
                 })}
