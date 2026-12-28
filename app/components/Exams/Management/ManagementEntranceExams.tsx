@@ -1,14 +1,13 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 
 import {
     ChevronRight,
     BusinessCenter,
     MenuBook,
-    WorkspacePremium,
     ArrowRight,
 } from '@mui/icons-material';
 
@@ -19,23 +18,20 @@ import BreadcrumbBanner from '@/app/components/BreadcrumbBanner';
 ========================================== */
 
 const exams = [
-    {
-        id: 'cat',
-        name: 'CAT',
-    },
-    {
-        id: 'mat',
-        name: 'MAT',
-    },
-    {
-        id: 'cmat',
-        name: 'CMAT',
-    },
-    {
-        id: 'kmat',
-        name: 'KMAT',
-    },
+    { id: 'cat', name: 'CAT' },
+    { id: 'mat', name: 'MAT' },
+    { id: 'cmat', name: 'CMAT' },
+    { id: 'kmat', name: 'KMAT' },
 ];
+
+/* ==========================================
+   REUSABLE DATA TYPES
+========================================== */
+
+type InfoItem = {
+    title: string;
+    description: string;
+};
 
 /* ==========================================
    MAIN MANAGEMENT EXAMS COMPONENT
@@ -46,7 +42,6 @@ export default function ManagementEntranceExams() {
     const [activeExam, setActiveExam] = useState('cat');
 
     return (
-
         <main className="min-h-screen bg-white">
 
             {/* BREADCRUMB */}
@@ -56,7 +51,7 @@ export default function ManagementEntranceExams() {
                 description="Explore management entrance examinations, eligibility requirements and admission opportunities for MBA and postgraduate management programmes."
             />
 
-            {/* INTRODUCTION SECTION */}
+            {/* INTRODUCTION */}
 
             <section className="bg-[#F8F9FC] py-12 sm:py-16">
 
@@ -76,7 +71,7 @@ export default function ManagementEntranceExams() {
                             Management Entrance Examinations
                         </h1>
 
-                        <p className="mx-auto mt-5 max-w-3xl text-[16px] leading-7 text-slate-600">
+                        <p className="mx-auto mt-5 max-w-3xl text-base leading-7 text-slate-600">
                             Planning to pursue an MBA or management
                             programme? Explore leading entrance examinations
                             in India, understand their admission requirements
@@ -98,8 +93,6 @@ export default function ManagementEntranceExams() {
                     {/* LEFT SIDEBAR */}
 
                     <aside className="h-fit overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-
-                        {/* SIDEBAR HEADER */}
 
                         <div className="bg-[#2E3281] px-5 py-5 text-white">
 
@@ -123,8 +116,6 @@ export default function ManagementEntranceExams() {
 
                         </div>
 
-                        {/* EXAM BUTTONS */}
-
                         <div className="p-2">
 
                             <p className="px-3 pb-3 pt-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">
@@ -145,9 +136,7 @@ export default function ManagementEntranceExams() {
                                     }`}
                                 >
 
-                                    <span>
-                                        {exam.name}
-                                    </span>
+                                    <span>{exam.name}</span>
 
                                     <ChevronRight
                                         fontSize="small"
@@ -185,9 +174,165 @@ export default function ManagementEntranceExams() {
             </section>
 
         </main>
+    );
+}
+
+
+/* ==========================================
+   REUSABLE INFORMATION COMPONENT
+========================================== */
+
+function InformationList({
+    items,
+}: {
+    items: InfoItem[];
+}) {
+
+    return (
+
+        <div className="space-y-3">
+
+            {items.map((item, index) => (
+
+                <div
+                    key={index}
+                    className="rounded-lg border border-gray-200 p-4 transition-all duration-300 hover:border-[#BFC6E8]"
+                >
+
+                    <h4 className="mb-2 text-sm font-bold text-[#2E3281]">
+                        {item.title}
+                    </h4>
+
+                    <p className="text-sm leading-7 text-gray-600">
+                        {item.description}
+                    </p>
+
+                </div>
+
+            ))}
+
+        </div>
 
     );
+}
 
+
+/* ==========================================
+   REUSABLE COURSE LIST
+========================================== */
+
+function CourseList({
+    courses,
+}: {
+    courses: string[];
+}) {
+
+    return (
+
+        <div className="grid gap-4 sm:grid-cols-2">
+
+            {courses.map((course, index) => (
+
+                <div
+                    key={index}
+                    className="flex items-start gap-3 rounded-lg border border-gray-200 bg-[#FAFBFD] p-4 transition-all duration-300 hover:border-[#BFC6E8] hover:bg-[#F4F5FC]"
+                >
+
+                    <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#EEF0FC] text-xs font-bold text-[#2E3281]">
+                        {index + 1}
+                    </span>
+
+                    <p className="text-sm leading-6 text-gray-700">
+                        {course}
+                    </p>
+
+                </div>
+
+            ))}
+
+        </div>
+
+    );
+}
+
+
+/* ==========================================
+   REUSABLE SUBJECT LIST
+========================================== */
+
+function SubjectList({
+    subjects,
+    columns = 2,
+}: {
+    subjects: string[];
+    columns?: 2 | 3;
+}) {
+
+    return (
+
+        <div className={`grid gap-3 ${
+            columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+        }`}>
+
+            {subjects.map((subject) => (
+
+                <div
+                    key={subject}
+                    className="flex items-center gap-3 rounded-lg bg-[#F1F3FB] p-4 transition-all duration-300 hover:bg-[#E8EBFA]"
+                >
+
+                    <MenuBook
+                        fontSize="small"
+                        className="flex-shrink-0 text-[#2E3281]"
+                    />
+
+                    <span className="text-sm font-medium text-gray-700">
+                        {subject}
+                    </span>
+
+                </div>
+
+            ))}
+
+        </div>
+
+    );
+}
+
+
+/* ==========================================
+   REUSABLE EXAM INTRODUCTION
+========================================== */
+
+function ExamIntroduction({
+    label,
+    title,
+    description,
+}: {
+    label: string;
+    title: string;
+    description: string;
+}) {
+
+    return (
+
+        <div className="border-b border-gray-200 pb-6">
+
+            <span className="mb-3 inline-block rounded-full bg-[#EEF0FC] px-4 py-1.5 text-xs font-bold text-[#2E3281]">
+                {label}
+            </span>
+
+            <h2 className="text-2xl font-bold text-[#17345B] md:text-3xl">
+                {title}
+            </h2>
+
+            <p className="mt-4 text-sm leading-8 text-gray-600 md:text-base">
+                {description}
+            </p>
+
+        </div>
+
+    );
 }
 
 
@@ -204,7 +349,7 @@ function CATContent() {
         'Postgraduate Management Specialisations',
     ];
 
-    const eligibility = [
+    const eligibility: InfoItem[] = [
         {
             title: 'Educational Qualification',
             description:
@@ -231,28 +376,11 @@ function CATContent() {
 
         <article className="space-y-8">
 
-            {/* INTRODUCTION */}
-
-            <div className="border-b border-gray-200 pb-6">
-
-                <span className="mb-3 inline-block rounded-full bg-[#EEF0FC] px-4 py-1.5 text-xs font-bold text-[#2E3281]">
-                    NATIONAL MANAGEMENT ENTRANCE
-                </span>
-
-                <h2 className="text-2xl font-bold text-[#17345B] md:text-3xl">
-                    CAT – Common Admission Test
-                </h2>
-
-                <p className="mt-4 text-sm leading-8 text-gray-600 md:text-base">
-                    If you are looking to build a career in business,
-                    leadership or management, the Common Admission Test
-                    (CAT) can be an important step towards your goal.
-                    It is one of India's major management entrance
-                    examinations and is widely recognised by leading
-                    business schools.
-                </p>
-
-            </div>
+            <ExamIntroduction
+                label="NATIONAL MANAGEMENT ENTRANCE"
+                title="CAT – Common Admission Test"
+                description="If you are looking to build a career in business, leadership or management, the Common Admission Test (CAT) can be an important step towards your goal. It is one of India's major management entrance examinations and is widely recognised by leading business schools."
+            />
 
             {/* ABOUT CAT */}
 
@@ -262,14 +390,14 @@ function CATContent() {
                     About CAT
                 </h3>
 
-                <p className="text-sm leading-8 text-gray-600 md:text-base">
+                <p className="text-sm leading-8 text-gray-600">
                     The Common Admission Test (CAT) is a national-level
                     management entrance examination conducted by the
                     Indian Institutes of Management (IIMs) on a
                     rotational basis.
                 </p>
 
-                <p className="mt-3 text-sm leading-8 text-gray-600 md:text-base">
+                <p className="mt-3 text-sm leading-8 text-gray-600">
                     CAT scores are used by IIMs and several other
                     participating management institutions as part
                     of their admission selection process. The
@@ -296,28 +424,7 @@ function CATContent() {
                     individual institutions.
                 </p>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-
-                    {courses.map((course, index) => (
-
-                        <div
-                            key={index}
-                            className="flex items-start gap-3 rounded-lg border border-gray-200 bg-[#FAFBFD] p-4 transition-all duration-300 hover:border-[#BFC6E8] hover:bg-[#F4F5FC]"
-                        >
-
-                            <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#EEF0FC] text-xs font-bold text-[#2E3281]">
-                                {index + 1}
-                            </span>
-
-                            <p className="text-sm leading-6 text-gray-700">
-                                {course}
-                            </p>
-
-                        </div>
-
-                    ))}
-
-                </div>
+                <CourseList courses={courses} />
 
             </section>
 
@@ -337,28 +444,7 @@ function CATContent() {
                     process easier.
                 </p>
 
-                <div className="space-y-3">
-
-                    {eligibility.map((item, index) => (
-
-                        <div
-                            key={index}
-                            className="rounded-lg border border-gray-200 p-4 transition-all duration-300 hover:border-[#BFC6E8]"
-                        >
-
-                            <h4 className="mb-2 text-sm font-bold text-[#2E3281]">
-                                {item.title}
-                            </h4>
-
-                            <p className="text-sm leading-7 text-gray-600">
-                                {item.description}
-                            </p>
-
-                        </div>
-
-                    ))}
-
-                </div>
+                <InformationList items={eligibility} />
 
             </section>
 
@@ -481,7 +567,6 @@ function CATContent() {
         </article>
 
     );
-
 }
 
 
@@ -498,7 +583,7 @@ function MATContent() {
         'Specialised Business Management Programmes',
     ];
 
-    const eligibility = [
+    const eligibility: InfoItem[] = [
         {
             title: 'Educational Qualification',
             description:
@@ -525,29 +610,11 @@ function MATContent() {
 
         <article className="space-y-8">
 
-            {/* INTRODUCTION */}
-
-            <div className="border-b border-gray-200 pb-6">
-
-                <span className="mb-3 inline-block rounded-full bg-[#EEF0FC] px-4 py-1.5 text-xs font-bold text-[#2E3281]">
-                    MANAGEMENT APTITUDE ENTRANCE
-                </span>
-
-                <h2 className="text-2xl font-bold text-[#17345B] md:text-3xl">
-                    MAT – Management Aptitude Test
-                </h2>
-
-                <p className="mt-4 text-sm leading-8 text-gray-600 md:text-base">
-                    The Management Aptitude Test (MAT) is a
-                    popular entrance examination for graduates
-                    who want to pursue an MBA or other postgraduate
-                    management programmes. It provides candidates
-                    with an opportunity to explore management
-                    education at participating business schools
-                    across India.
-                </p>
-
-            </div>
+            <ExamIntroduction
+                label="MANAGEMENT APTITUDE ENTRANCE"
+                title="MAT – Management Aptitude Test"
+                description="The Management Aptitude Test (MAT) is a popular entrance examination for graduates who want to pursue an MBA or other postgraduate management programmes. It provides candidates with an opportunity to explore management education at participating business schools across India."
+            />
 
             {/* ABOUT MAT */}
 
@@ -584,28 +651,7 @@ function MATContent() {
                     Programmes Available Through MAT
                 </h3>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-
-                    {courses.map((course, index) => (
-
-                        <div
-                            key={index}
-                            className="flex items-start gap-3 rounded-lg border border-gray-200 bg-[#FAFBFD] p-4 transition-all duration-300 hover:border-[#BFC6E8] hover:bg-[#F4F5FC]"
-                        >
-
-                            <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#EEF0FC] text-xs font-bold text-[#2E3281]">
-                                {index + 1}
-                            </span>
-
-                            <p className="text-sm leading-6 text-gray-700">
-                                {course}
-                            </p>
-
-                        </div>
-
-                    ))}
-
-                </div>
+                <CourseList courses={courses} />
 
             </section>
 
@@ -617,28 +663,7 @@ function MATContent() {
                     MAT Eligibility Criteria
                 </h3>
 
-                <div className="space-y-3">
-
-                    {eligibility.map((item, index) => (
-
-                        <div
-                            key={index}
-                            className="rounded-lg border border-gray-200 p-4 transition-all duration-300 hover:border-[#BFC6E8]"
-                        >
-
-                            <h4 className="mb-2 text-sm font-bold text-[#2E3281]">
-                                {item.title}
-                            </h4>
-
-                            <p className="text-sm leading-7 text-gray-600">
-                                {item.description}
-                            </p>
-
-                        </div>
-
-                    ))}
-
-                </div>
+                <InformationList items={eligibility} />
 
             </section>
 
@@ -657,36 +682,19 @@ function MATContent() {
                     general awareness.
                 </p>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-
-                    {[
+                <SubjectList
+                    subjects={[
                         'Language Comprehension',
                         'Intelligence and Critical Reasoning',
                         'Mathematical Skills',
                         'Data Analysis and Sufficiency',
                         'Economic and Business Environment',
-                    ].map((subject, index) => (
-
-                        <div
-                            key={subject}
-                            className="flex items-center gap-3 rounded-lg bg-[#F1F3FB] p-4"
-                        >
-
-                            <MenuBook className="flex-shrink-0 text-[#2E3281]" />
-
-                            <span className="text-sm font-medium text-gray-700">
-                                {subject}
-                            </span>
-
-                        </div>
-
-                    ))}
-
-                </div>
+                    ]}
+                />
 
             </section>
 
-            {/* TEST MODES */}
+            {/* EXAM MODES */}
 
             <section>
 
@@ -767,7 +775,6 @@ function MATContent() {
         </article>
 
     );
-
 }
 
 
@@ -784,7 +791,7 @@ function CMATContent() {
         'Innovation and Entrepreneurship Programmes',
     ];
 
-    const eligibility = [
+    const eligibility: InfoItem[] = [
         {
             title: 'Educational Qualification',
             description:
@@ -811,28 +818,11 @@ function CMATContent() {
 
         <article className="space-y-8">
 
-            {/* INTRODUCTION */}
-
-            <div className="border-b border-gray-200 pb-6">
-
-                <span className="mb-3 inline-block rounded-full bg-[#EEF0FC] px-4 py-1.5 text-xs font-bold text-[#2E3281]">
-                    NATIONAL MANAGEMENT ENTRANCE
-                </span>
-
-                <h2 className="text-2xl font-bold text-[#17345B] md:text-3xl">
-                    CMAT – Common Management Admission Test
-                </h2>
-
-                <p className="mt-4 text-sm leading-8 text-gray-600 md:text-base">
-                    The Common Management Admission Test (CMAT)
-                    is an entrance examination for graduates
-                    interested in pursuing postgraduate
-                    management education. It provides another
-                    opportunity to seek admission to participating
-                    MBA and PGDM institutions across India.
-                </p>
-
-            </div>
+            <ExamIntroduction
+                label="NATIONAL MANAGEMENT ENTRANCE"
+                title="CMAT – Common Management Admission Test"
+                description="The Common Management Admission Test (CMAT) is an entrance examination for graduates interested in pursuing postgraduate management education. It provides another opportunity to seek admission to participating MBA and PGDM institutions across India."
+            />
 
             {/* ABOUT CMAT */}
 
@@ -868,28 +858,7 @@ function CMATContent() {
                     Programmes Available Through CMAT
                 </h3>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-
-                    {courses.map((course, index) => (
-
-                        <div
-                            key={index}
-                            className="flex items-start gap-3 rounded-lg border border-gray-200 bg-[#FAFBFD] p-4 transition-all duration-300 hover:border-[#BFC6E8] hover:bg-[#F4F5FC]"
-                        >
-
-                            <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#EEF0FC] text-xs font-bold text-[#2E3281]">
-                                {index + 1}
-                            </span>
-
-                            <p className="text-sm leading-6 text-gray-700">
-                                {course}
-                            </p>
-
-                        </div>
-
-                    ))}
-
-                </div>
+                <CourseList courses={courses} />
 
             </section>
 
@@ -901,32 +870,11 @@ function CMATContent() {
                     CMAT Eligibility Criteria
                 </h3>
 
-                <div className="space-y-3">
-
-                    {eligibility.map((item, index) => (
-
-                        <div
-                            key={index}
-                            className="rounded-lg border border-gray-200 p-4 transition-all duration-300 hover:border-[#BFC6E8]"
-                        >
-
-                            <h4 className="mb-2 text-sm font-bold text-[#2E3281]">
-                                {item.title}
-                            </h4>
-
-                            <p className="text-sm leading-7 text-gray-600">
-                                {item.description}
-                            </p>
-
-                        </div>
-
-                    ))}
-
-                </div>
+                <InformationList items={eligibility} />
 
             </section>
 
-            {/* EXAM SECTIONS */}
+            {/* EXAM PATTERN */}
 
             <section>
 
@@ -940,32 +888,15 @@ function CMATContent() {
                     prepare across the following subject areas.
                 </p>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-
-                    {[
+                <SubjectList
+                    subjects={[
                         'Quantitative Techniques and Data Interpretation',
                         'Logical Reasoning',
                         'Language Comprehension',
                         'General Awareness',
                         'Innovation and Entrepreneurship',
-                    ].map((subject) => (
-
-                        <div
-                            key={subject}
-                            className="flex items-center gap-3 rounded-lg bg-[#F1F3FB] p-4"
-                        >
-
-                            <MenuBook className="flex-shrink-0 text-[#2E3281]" />
-
-                            <span className="text-sm font-medium text-gray-700">
-                                {subject}
-                            </span>
-
-                        </div>
-
-                    ))}
-
-                </div>
+                    ]}
+                />
 
                 <p className="mt-4 text-xs leading-6 text-gray-500">
                     Refer to the latest NTA CMAT information bulletin
@@ -1030,7 +961,6 @@ function CMATContent() {
         </article>
 
     );
-
 }
 
 
@@ -1047,7 +977,7 @@ function KMATContent() {
         'Other eligible postgraduate management programmes',
     ];
 
-    const eligibility = [
+    const eligibility: InfoItem[] = [
         {
             title: 'Educational Qualification',
             description:
@@ -1074,28 +1004,11 @@ function KMATContent() {
 
         <article className="space-y-8">
 
-            {/* INTRODUCTION */}
-
-            <div className="border-b border-gray-200 pb-6">
-
-                <span className="mb-3 inline-block rounded-full bg-[#EEF0FC] px-4 py-1.5 text-xs font-bold text-[#2E3281]">
-                    KARNATAKA MANAGEMENT ENTRANCE
-                </span>
-
-                <h2 className="text-2xl font-bold text-[#17345B] md:text-3xl">
-                    KMAT – Karnataka Management Aptitude Test
-                </h2>
-
-                <p className="mt-4 text-sm leading-8 text-gray-600 md:text-base">
-                    For graduates planning to pursue an MBA or MCA
-                    in Karnataka, KMAT is an entrance examination
-                    worth exploring. It provides an opportunity
-                    to seek admission to participating management
-                    and computer application institutions in
-                    the state.
-                </p>
-
-            </div>
+            <ExamIntroduction
+                label="KARNATAKA MANAGEMENT ENTRANCE"
+                title="KMAT – Karnataka Management Aptitude Test"
+                description="For graduates planning to pursue an MBA or MCA in Karnataka, KMAT is an entrance examination worth exploring. It provides an opportunity to seek admission to participating management and computer application institutions in the state."
+            />
 
             {/* ABOUT KMAT */}
 
@@ -1131,28 +1044,7 @@ function KMATContent() {
                     Programmes Available Through KMAT
                 </h3>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-
-                    {courses.map((course, index) => (
-
-                        <div
-                            key={index}
-                            className="flex items-start gap-3 rounded-lg border border-gray-200 bg-[#FAFBFD] p-4 transition-all duration-300 hover:border-[#BFC6E8] hover:bg-[#F4F5FC]"
-                        >
-
-                            <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#EEF0FC] text-xs font-bold text-[#2E3281]">
-                                {index + 1}
-                            </span>
-
-                            <p className="text-sm leading-6 text-gray-700">
-                                {course}
-                            </p>
-
-                        </div>
-
-                    ))}
-
-                </div>
+                <CourseList courses={courses} />
 
             </section>
 
@@ -1171,28 +1063,7 @@ function KMATContent() {
                     may have different academic requirements.
                 </p>
 
-                <div className="space-y-3">
-
-                    {eligibility.map((item, index) => (
-
-                        <div
-                            key={index}
-                            className="rounded-lg border border-gray-200 p-4 transition-all duration-300 hover:border-[#BFC6E8]"
-                        >
-
-                            <h4 className="mb-2 text-sm font-bold text-[#2E3281]">
-                                {item.title}
-                            </h4>
-
-                            <p className="text-sm leading-7 text-gray-600">
-                                {item.description}
-                            </p>
-
-                        </div>
-
-                    ))}
-
-                </div>
+                <InformationList items={eligibility} />
 
             </section>
 
@@ -1313,7 +1184,6 @@ function KMATContent() {
         </article>
 
     );
-
 }
 
 
@@ -1359,5 +1229,4 @@ function ExamCTA() {
         </div>
 
     );
-
 }
