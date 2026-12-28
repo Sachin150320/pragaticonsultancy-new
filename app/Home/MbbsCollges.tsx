@@ -32,8 +32,8 @@ const slugify = (name: string): string =>
         .replace(/^-+|-+$/g, '');
 
 // Base routes for the detail pages.
-const MEDICAL_BASE = '/medical-colleges';
-const DENTAL_BASE = '/medical-colleges';
+const MEDICAL_BASE = '';
+const DENTAL_BASE = '';
 
 // Names and types are exactly as in your `collegeData`.
 const medicalList = [
@@ -146,12 +146,12 @@ const dentalList = [
 
 const toMedicalCollege = ([name]: readonly [string, string]): College => {
     const slug = slugify(name);
-    return { name, slug, href: `${MEDICAL_BASE}/${slug}` };
+    return { name, slug, href: `/${slug}` };
 };
 
 const toDentalCollege = ([name]: readonly [string, string]): College => {
     const slug = slugify(name);
-    return { name, slug, href: `${DENTAL_BASE}/${slug}` };
+    return { name, slug, href: `/${slug}` };
 };
 
 const allMedicalColleges: College[] = medicalList.map(toMedicalCollege);

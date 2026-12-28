@@ -6,6 +6,7 @@ import MbbsCollges from './Home/MbbsCollges'
 import EngineeringColleges from './Home/EngineeringColleges'
 import ManagementColleges from './Home/ManagementColleges'
 import NursingCollge from './Home/NursingCollge'
+import ParamedicalColleges from './Home/ParamedicalColleges'
 import Clients from './Home/Clients'
 import UniqueFactsSection from './Home/UniqueFactsSection'
 import FAQSection from './Home/FAQSection'
@@ -25,6 +26,7 @@ export default function Home() {
       <EngineeringColleges />
       <ManagementColleges />
       <NursingCollge />
+      <ParamedicalColleges />
         <Welcome />
       <Clients />
       <UniqueFactsSection />
