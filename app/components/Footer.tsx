@@ -215,10 +215,10 @@ export default function Footer() {
 
   const quickLinks = [
     ['Home', '/'],
-    ['Courses', '/courses'],
+    ['Courses', '/'],
     ['Services', '/education-services'],
     ['Colleges', '/'],
-    ['Blogs', '/blogs'],
+    ['Blogs', '/'],
     ['Entrance Exams', '/'],
     ['News & Events', '/'],
     ['Contact Us', '/contact'],
