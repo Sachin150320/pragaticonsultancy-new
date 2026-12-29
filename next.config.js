@@ -1,14 +1,21 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  trailingSlash: false,
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-    ],
-  },
-}
 
-module.exports = nextConfig
+/** @type {import('next').NextConfig} */
+
+const nextConfig = {
+    output: 'export',
+
+    trailingSlash: true,
+
+    images: {
+        unoptimized: true,
+
+        remotePatterns: [
+            {
+                protocol: 'https',
+                hostname: '**',
+            },
+        ],
+    },
+};
+
+module.exports = nextConfig;

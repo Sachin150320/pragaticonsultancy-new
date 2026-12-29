@@ -1,5 +1,4 @@
 // Centralized college detail records. Existing page data has been retained without adding colleges.
-import { BriefcaseBusiness, Building2, CheckCircle2, GraduationCap, Phone, Star } from "lucide-react";
 export const nursingCollegeDetails = {
   "aakash-group-of-institutions": (() => {
 type Course = {
@@ -201,32 +200,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -415,32 +414,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -629,32 +628,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -843,32 +842,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -1057,32 +1056,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -1287,32 +1286,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -1517,32 +1516,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -1747,32 +1746,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -1961,32 +1960,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -2175,32 +2174,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -2390,32 +2389,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -2620,32 +2619,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -2850,32 +2849,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -3080,32 +3079,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -3295,32 +3294,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -3509,32 +3508,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -3723,32 +3722,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -3937,32 +3936,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -4168,32 +4167,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -4382,32 +4381,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -4628,32 +4627,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -4842,32 +4841,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -5056,32 +5055,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -5271,32 +5270,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -5501,32 +5500,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -5715,32 +5714,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -5929,32 +5928,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -6143,32 +6142,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -6357,32 +6356,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -6571,32 +6570,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -6801,32 +6800,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -7015,32 +7014,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -7230,32 +7229,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -7444,32 +7443,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -7658,32 +7657,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -7872,32 +7871,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -8086,32 +8085,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -8300,32 +8299,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -8514,32 +8513,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -8728,32 +8727,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -8942,32 +8941,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -9156,32 +9155,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -9370,32 +9369,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -9584,32 +9583,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -9798,32 +9797,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };
@@ -10012,32 +10011,32 @@ const tabs = [
     {
         id: "admission" as Tab,
         label: "Admission",
-        icon: GraduationCap,
+        icon: "GraduationCap",
     },
     {
         id: "courses" as Tab,
         label: "Courses & Fees",
-        icon: Building2,
+        icon: "Building2",
     },
     {
         id: "eligibility" as Tab,
         label: "Eligibility & Exams",
-        icon: CheckCircle2,
+        icon: "CheckCircle2",
     },
     {
         id: "placements" as Tab,
         label: "Placements",
-        icon: BriefcaseBusiness,
+        icon: "BriefcaseBusiness",
     },
     {
         id: "contact" as Tab,
         label: "Contact",
-        icon: Phone,
+        icon: "Phone",
     },
     {
         id: "reviews" as Tab,
         label: "Reviews",
-        icon: Star,
+        icon: "Star",
     },
 ];
 return { collegeImage, collegeLogo, college, courses, feeRows, eligibility, requiredDocuments, tabs };

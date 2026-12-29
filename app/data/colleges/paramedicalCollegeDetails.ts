@@ -4,14 +4,6 @@
 // so there is a single source of data.
 
 import {
-  BriefcaseBusiness,
-  Building2,
-  CheckCircle2,
-  GraduationCap,
-  Phone,
-} from "lucide-react";
-
-import {
   PARAMEDICAL_ADMISSION,
   paramedicalColleges,
   type ParamedicalCollege,
@@ -118,32 +110,32 @@ const requiredDocuments: string[] = [
 const tabs: {
   id: Tab;
   label: string;
-  icon: typeof GraduationCap;
+  icon: string;
 }[] = [
   {
     id: "admission",
     label: "Admission",
-    icon: GraduationCap,
+    icon: "GraduationCap",
   },
   {
     id: "courses",
     label: "Courses & Fees",
-    icon: Building2,
+    icon: "Building2",
   },
   {
     id: "eligibility",
     label: "Eligibility & Exams",
-    icon: CheckCircle2,
+    icon: "CheckCircle2",
   },
   {
     id: "placements",
     label: "Placements",
-    icon: BriefcaseBusiness,
+    icon: "BriefcaseBusiness",
   },
   {
     id: "contact",
     label: "Contact",
-    icon: Phone,
+    icon: "Phone",
   },
 ];
 

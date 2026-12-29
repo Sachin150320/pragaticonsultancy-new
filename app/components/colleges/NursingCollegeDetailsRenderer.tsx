@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type ElementType, type SyntheticEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, BriefcaseBusiness, Building2, CheckCircle2, GraduationCap, IndianRupee, MapPin, Phone, Mail, Star, Users } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, Building2, CheckCircle2, GraduationCap, IndianRupee, MapPin, Phone, Mail, Star, Users, Award, BookOpen, FileText } from "lucide-react";
 
 type CollegeTabId =
   | "admission"
@@ -15,8 +15,22 @@ type CollegeTabId =
 interface CollegeDetailTab {
   id: CollegeTabId;
   label: string;
-  icon: ElementType;
+  icon: string;
 }
+
+// Icons are resolved inside this Client Component. Keep icon names as strings
+// in server-provided college data so no React component crosses the boundary.
+const collegeTabIcons = {
+  GraduationCap,
+  BookOpen,
+  FileText,
+  CheckCircle2,
+  BriefcaseBusiness,
+  Phone,
+  Star,
+  Award,
+} as const;
+
 
 interface CollegeCourse {
   title: string;
@@ -335,7 +349,7 @@ function AakashGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -1514,7 +1528,7 @@ function AcharyaBmReddyCollegeOfPharmacyPage({ data }: { data: CollegeDetailData
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -2693,7 +2707,7 @@ function AcharyaInstituteOfHealthSciencesPage({ data }: { data: CollegeDetailDat
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -3872,7 +3886,7 @@ function AdityaGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -5051,7 +5065,7 @@ function DayanandaSagarUniversityPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -6230,7 +6244,7 @@ function DrBrAmbedkarInstituteOfNursingPage({ data }: { data: CollegeDetailData 
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -7409,7 +7423,7 @@ function EastPointGroupOfInstitutionsPage({ data }: { data: CollegeDetailData })
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -8588,7 +8602,7 @@ function EastWestCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -9767,7 +9781,7 @@ function EastWestCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -10946,7 +10960,7 @@ function GauthamCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -12125,7 +12139,7 @@ function GouthamCollegePage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -13304,7 +13318,7 @@ function HarshaInstitutionsPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -14483,7 +14497,7 @@ function KarnatakaCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -15662,7 +15676,7 @@ function KrupanidhiCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -16841,7 +16855,7 @@ function KrupanidhiGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -18020,7 +18034,7 @@ function LittleFlowerGroupOfInstitutionsPage({ data }: { data: CollegeDetailData
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -19199,7 +19213,7 @@ function MalligeCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -20378,7 +20392,7 @@ function ManjunathaCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -21557,7 +21571,7 @@ function MsRamaiahUniversityOfAppliedSciencesPage({ data }: { data: CollegeDetai
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -22736,7 +22750,7 @@ function MvjCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -23915,7 +23929,7 @@ function MvmGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -25094,7 +25108,7 @@ function NargundCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -26273,7 +26287,7 @@ function OxbridgeGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) 
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -27452,7 +27466,7 @@ function PadmashreeGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -28631,7 +28645,7 @@ function PesUniversityPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -29810,7 +29824,7 @@ function RajarajeswariMedicalCollegeAndHospitalPage({ data }: { data: CollegeDet
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -30989,7 +31003,7 @@ function RamaiahInstituteOfNursingEducationAndResearchPage({ data }: { data: Col
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -32168,7 +32182,7 @@ function RrCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -33347,7 +33361,7 @@ function RrCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -34526,7 +34540,7 @@ function RvCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -35705,7 +35719,7 @@ function SapthagiriInstituteOfMedicalSciencesPage({ data }: { data: CollegeDetai
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -36884,7 +36898,7 @@ function SapthagiriNpsUniversityPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -38063,7 +38077,7 @@ function SbGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -39242,7 +39256,7 @@ function SjbCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -40421,7 +40435,7 @@ function SmtNagarathnammaCollegeOfNursingPage({ data }: { data: CollegeDetailDat
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -41600,7 +41614,7 @@ function SpurthyCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -42779,7 +42793,7 @@ function SpurthyCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -43958,7 +43972,7 @@ function SriLakshmiCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -45137,7 +45151,7 @@ function TJohnCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -46316,7 +46330,7 @@ function TheOxfordCollegeOfNursingPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -47495,7 +47509,7 @@ function TheOxfordCollegeOfPharmacyPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -48674,7 +48688,7 @@ function VimsBangalorePage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -49853,7 +49867,7 @@ function VivekanandaCollegeOfPharmacyPage({ data }: { data: CollegeDetailData })
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -51032,7 +51046,7 @@ function VydehiInstituteOfNursingSciencesPage({ data }: { data: CollegeDetailDat
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -52211,7 +52225,7 @@ function VydehiInstituteOfPharmacyPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (
@@ -53390,7 +53404,7 @@ function VymakGroupOfInstitutionsPage({ data }: { data: CollegeDetailData }) {
                 <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-10">
                     <div className="flex overflow-x-auto scrollbar-hide">
                         {tabs.map((tab: CollegeDetailTab) => {
-                            const Icon = tab.icon;
+                            const Icon = collegeTabIcons[tab.icon as keyof typeof collegeTabIcons] ?? FileText;
                             const isActive = activeTab === tab.id;
 
                             return (

@@ -1,7 +1,3 @@
-"use client";
-
-import { useParams } from "next/navigation";
-
 import GenericCollegeDetailsRenderer from "@/app/components/colleges/GenericCollegeDetailsRenderer";
 import { paramedicalColleges } from "@/app/data/paramedicalColleges";
 import { managementColleges as managementList } from "@/app/data/managementColleges";
@@ -24,38 +20,79 @@ const medical = medicalCollegeDetails as CollegeRecord;
 const management = managementCollegeDetails as CollegeRecord;
 const nursing = nursingCollegeDetails as CollegeRecord;
 
-export default function CollegeByNamePage() {
-  const params = useParams<{ collegeSlug: string }>();
-  const slug = params?.collegeSlug;
+// Generate all college URLs during production build
+export function generateStaticParams() {
+  const allSlugs = [
+    ...Object.keys(engineering),
+    ...Object.keys(medical),
+    ...Object.keys(management),
+    ...Object.keys(nursing),
 
-  if (!slug) {
-    return <CollegeNotFound />;
-  }
+    ...paramedicalColleges.map((college) => college.slug),
 
-  // A single root URL is used for each college, for example /acharya-institute-of-technology.
-  // If the same institution appears in more than one category, the first matching
-  // category below is its canonical detail page.
+    ...(managementList as CollegeListItem[]).map((college) => college.slug),
+  ];
+
+  return [...new Set(allSlugs)].map((collegeSlug) => ({
+    collegeSlug,
+  }));
+}
+
+// Disable routes that are not generated during build
+export const dynamicParams = false;
+
+export default function CollegeByNamePage({
+  params,
+}: {
+  params: { collegeSlug: string };
+}) {
+  const slug = params.collegeSlug;
+
+  // Engineering colleges
   if (engineering[slug]) {
-    return <EngineeringCollegeDetailsRenderer slug={slug} data={engineering[slug]} />;
+    return (
+      <EngineeringCollegeDetailsRenderer
+        slug={slug}
+        data={engineering[slug]}
+      />
+    );
   }
 
+  // Medical and Dental colleges
   if (medical[slug]) {
-    return <MedicalCollegeDetailsRenderer slug={slug} data={medical[slug]} />;
+    return (
+      <MedicalCollegeDetailsRenderer
+        slug={slug}
+        data={medical[slug]}
+      />
+    );
   }
 
+  // Nursing and Pharmacy colleges
   if (nursing[slug]) {
-    return <NursingCollegeDetailsRenderer slug={slug} data={nursing[slug]} />;
+    return (
+      <NursingCollegeDetailsRenderer
+        slug={slug}
+        data={nursing[slug]}
+      />
+    );
   }
 
+  // Management colleges with custom detail pages
   if (management[slug]) {
-    return <ManagementCollegeDetailsRenderer slug={slug} data={management[slug]} />;
+    return (
+      <ManagementCollegeDetailsRenderer
+        slug={slug}
+        data={management[slug]}
+      />
+    );
   }
 
-  // Paramedical colleges and management colleges without a custom page
-  // use the shared details layout.
-  const paramedicalListItem = (paramedicalColleges as CollegeListItem[]).find(
-    (c) => c.slug === slug
-  );
+  // Paramedical colleges
+  const paramedicalListItem = (
+    paramedicalColleges as CollegeListItem[]
+  ).find((college) => college.slug === slug);
+
   if (paramedicalListItem) {
     return (
       <GenericCollegeDetailsRenderer
@@ -66,7 +103,11 @@ export default function CollegeByNamePage() {
     );
   }
 
-  const genericManagement = (managementList as CollegeListItem[]).find((c) => c.slug === slug);
+  // Management colleges using generic details layout
+  const genericManagement = (
+    managementList as CollegeListItem[]
+  ).find((college) => college.slug === slug);
+
   if (genericManagement) {
     return (
       <GenericCollegeDetailsRenderer
@@ -84,10 +125,14 @@ function CollegeNotFound() {
   return (
     <main className="flex min-h-[60vh] items-center justify-center bg-white px-5">
       <div className="max-w-lg text-center">
-        <h1 className="text-3xl font-bold text-[#2E3281]">College Not Found</h1>
+        <h1 className="text-3xl font-bold text-[#2E3281]">
+          College Not Found
+        </h1>
+
         <p className="mt-3 text-slate-600">
           The college page you are looking for could not be found.
         </p>
+
         <a
           href="/"
           className="mt-6 inline-flex rounded-lg bg-[#2E3281] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#a71320]"
