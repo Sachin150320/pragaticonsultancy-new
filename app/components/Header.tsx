@@ -111,10 +111,10 @@ const menuItems: MenuItem[] = [
         label: "Management",
         href: "/management",
         children: [
-          { label: "CAT", href: "management-entrance-exams" },
-          { label: "MAT", href: "management-entrance-exams" },
-          { label: "CMAT", href: "management-entrance-exams" },
-          { label: "KMAT", href: "management-entrance-exams" },
+          { label: "CAT", href: "/management-entrance-exams" },
+          { label: "MAT", href: "/management-entrance-exams" },
+          { label: "CMAT", href: "/management-entrance-exams" },
+          { label: "KMAT", href: "/management-entrance-exams" },
         ],
       },
       {
@@ -160,10 +160,10 @@ const searchablePages: SearchItem[] = [
   
   { label: "KCET", href: "/engineering-entrance-exams", keywords: "engineering entrance exam karnataka cet" },
   { label: "JEE Main", href: "/engineering-entrance-exams", keywords: "engineering entrance exam jee main" },
-  { label: "CAT", href: "management-entrance-exams", keywords: "management mba entrance exam cat" },
-  { label: "MAT", href: "management-entrance-exams", keywords: "management mba entrance exam mat" },
-  { label: "CMAT", href: "management-entrance-exams", keywords: "management mba entrance exam cmat" },
-  { label: "KMAT", href: "management-entrance-exams", keywords: "management mba entrance exam kmat" },
+  { label: "CAT", href: "/management-entrance-exams", keywords: "management mba entrance exam cat" },
+  { label: "MAT", href: "/management-entrance-exams", keywords: "management mba entrance exam mat" },
+  { label: "CMAT", href: "/management-entrance-exams", keywords: "management mba entrance exam cmat" },
+  { label: "KMAT", href: "/management-entrance-exams", keywords: "management mba entrance exam kmat" },
   { label: "Contact", href: "/contact", keywords: "contact us phone email enquiry" },
 ];
 
