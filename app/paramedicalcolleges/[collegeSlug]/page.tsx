@@ -20,6 +20,8 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
+
+
 export default function ParamedicalCollegeDetailPage({ params }: Props) {
   const college = paramedicalColleges.find((item) => item.slug === params.collegeSlug);
   if (!college) notFound();
